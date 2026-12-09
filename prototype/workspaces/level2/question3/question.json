@@ -1,0 +1,49 @@
+{
+  "id": "L2-Q3",
+  "code": "ANG-PAYMENT-API",
+  "level": 2,
+  "questionSlot": "question3",
+  "workspaceKey": "level2/question3",
+  "title": "Payment Gateway API Service with Idempotency Key",
+  "category": "FRONTEND_API_SERVICE",
+  "technology": "Angular 18 & TypeScript 5.4",
+  "difficulty": "MEDIUM",
+  "basePoints": 1000,
+  "description": "Inspect PaymentController.java and implement processCharge(payload: PaymentPayload) in frontend/src/app/services/payment.service.ts.",
+  "editableFiles": [
+    "backend/src/main/java/com/codearena/controller/PaymentController.java",
+    "frontend/src/app/services/payment.service.ts"
+  ],
+  "problemStatement": {
+    "scenario": "Network retries during checkout can accidentally charge customers twice. Your payments team requires the Angular client to attach a unique client-generated idempotency key to every charge payload and handle upstream failures cleanly.",
+    "objective": "Inspect PaymentController.java and implement processCharge(payload: PaymentPayload) in frontend/src/app/services/payment.service.ts.",
+    "methodOrApiContract": "// Backend REST Contract (PaymentController.java)\nPOST /api/v1/payments/charge\nBody: { \"amount\": 99.50, \"currency\": \"USD\", \"idempotencyKey\": \"IDEM-...\" }\nResponse: { \"txnId\": \"TXN-101\", \"status\": \"SUCCESS\", \"amount\": 99.50 }\n\n// Angular Service Method (payment.service.ts)\nprocessCharge(payload: PaymentPayload): Observable<PaymentResponse>",
+    "requirements": [
+      {
+        "rule": "Generate Client Idempotency Key",
+        "detail": "Inside processCharge(payload: PaymentPayload), generate a unique idempotencyKey string (e.g., \"IDEM-\" + Math.random().toString(36).substring(2) or crypto.randomUUID())."
+      },
+      {
+        "rule": "POST Enriched Charge Payload",
+        "detail": "Send { ...payload, idempotencyKey } (containing amount, currency, and idempotencyKey) via this.http.post<PaymentResponse>(this.apiUrl, body)."
+      },
+      {
+        "rule": "Typed Observable & Error Handling",
+        "detail": "Return Observable<PaymentResponse> and optionally pipe catchError to map HTTP failures cleanly without swallowing errors."
+      }
+    ],
+    "examples": [
+      {
+        "label": "Charge Dispatch",
+        "input": "paymentService.processCharge({ amount: 49.99, currency: \"USD\" })",
+        "output": "POST /api/v1/payments/charge with { amount: 49.99, currency: \"USD\", idempotencyKey: \"IDEM-...\" }"
+      }
+    ],
+    "architectureNotes": "Never hardcode a static idempotencyKey string — each charge attempt must generate a fresh key so legitimate consecutive purchases are not deduplicated.",
+    "verificationCriteria": [
+      "Contract Check 1: processCharge() dynamically generates a non-static idempotencyKey",
+      "Contract Check 2: Sends POST JSON with amount, currency, and idempotencyKey to /api/v1/payments/charge",
+      "Contract Check 3: Returns typed Observable<PaymentResponse>"
+    ]
+  }
+}

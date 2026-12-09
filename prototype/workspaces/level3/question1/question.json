@@ -1,0 +1,54 @@
+{
+  "id": "L3-Q1",
+  "code": "BUG-CORS-DATE",
+  "level": 3,
+  "questionSlot": "question1",
+  "workspaceKey": "level3/question1",
+  "title": "Broken CORS & Date Deserialization Bug Fix",
+  "category": "FULLSTACK_BUG_FIXING",
+  "technology": "Spring Boot 3.3 & Angular 18",
+  "difficulty": "MEDIUM",
+  "basePoints": 1000,
+  "description": "Fix BOTH defects across backend/src/main/resources/application.yml and frontend/src/app/components/booking.component.ts.",
+  "editableFiles": [
+    "backend/src/main/resources/application.yml",
+    "frontend/src/app/components/booking.component.ts"
+  ],
+  "problemStatement": {
+    "scenario": "In staging, the Angular booking portal (running on http://localhost:4200) is failing to submit reservations to the Spring Boot API. Browser DevTools reports a CORS policy rejection, and even when CORS is bypassed, Spring Boot throws a DateTimeParseException on the submitted booking date.",
+    "objective": "Fix BOTH defects across backend/src/main/resources/application.yml and frontend/src/app/components/booking.component.ts.",
+    "methodOrApiContract": "// 1. backend/src/main/resources/application.yml\napp.cors.allowed-origins -> must allow \"http://localhost:4200\"\n\n// 2. frontend/src/app/components/booking.component.ts\nformatDateForBackend(date: Date): string -> must return \"YYYY-MM-DD\" (ISO LocalDate)",
+    "requirements": [
+      {
+        "rule": "Fix Spring Boot CORS Allowed Origin",
+        "detail": "In backend/src/main/resources/application.yml, update app.cors.allowed-origins from \"http://localhost:3000\" to \"http://localhost:4200\" so the Angular dev origin passes CORS preflight."
+      },
+      {
+        "rule": "Fix ISO Date Serialization",
+        "detail": "In frontend/src/app/components/booking.component.ts, update formatDateForBackend(date: Date) to strip the timestamp and return \"yyyy-MM-dd\" (e.g., date.toISOString().split(\"T\")[0])."
+      },
+      {
+        "rule": "Eliminate Full ISO Timestamp Leak",
+        "detail": "Ensure the method no longer returns the raw date.toISOString() string with \"T00:00:00.000Z\" that causes Spring DateTimeParseException."
+      }
+    ],
+    "examples": [
+      {
+        "label": "CORS Header",
+        "input": "OPTIONS /api/bookings (Origin: http://localhost:4200)",
+        "output": "Access-Control-Allow-Origin: http://localhost:4200"
+      },
+      {
+        "label": "Formatted Date",
+        "input": "formatDateForBackend(new Date(\"2026-11-24T10:30:00Z\"))",
+        "output": "\"2026-11-24\""
+      }
+    ],
+    "architectureNotes": "Both defects are independent production blockers: fixing only CORS leaves DateTimeParseException on POST, and fixing only the date leaves browser preflight blocked.",
+    "verificationCriteria": [
+      "Diagnostic Check 1: application.yml allows origin http://localhost:4200",
+      "Diagnostic Check 2: booking.component.ts formats Date strictly as yyyy-MM-dd",
+      "Diagnostic Check 3: Real Spring Boot app boots cleanly with updated YAML configuration"
+    ]
+  }
+}

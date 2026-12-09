@@ -1,0 +1,62 @@
+{
+  "id": "L1-Q2",
+  "code": "SVC-ORDER-DISCOUNT",
+  "level": 1,
+  "questionSlot": "question2",
+  "workspaceKey": "level1/question2",
+  "title": "Order Tiered Discount Calculator Service",
+  "category": "SERVICE_IMPLEMENTATION",
+  "technology": "Spring Boot 3.3 (Java 21)",
+  "difficulty": "EASY",
+  "basePoints": 1000,
+  "description": "Implement calculateDiscount(double orderTotal, String customerTier, boolean isFirstOrder) in OrderDiscountService.java returning a DiscountResult record.",
+  "editableFiles": [
+    "backend/src/main/java/com/codearena/service/OrderDiscountService.java"
+  ],
+  "problemStatement": {
+    "scenario": "The enterprise e-commerce checkout engine applies loyalty-tier discounts and first-order promotional bonuses. Finance requires deterministic discount calculation with a hard upper ceiling so stacked promotions never exceed 30%.",
+    "objective": "Implement calculateDiscount(double orderTotal, String customerTier, boolean isFirstOrder) in OrderDiscountService.java returning a DiscountResult record.",
+    "methodOrApiContract": "public record DiscountResult(double discountPercentage, double finalAmount) {}\n\npublic DiscountResult calculateDiscount(double orderTotal, String customerTier, boolean isFirstOrder)\n// Live API Bridge: POST /api/v1/orders/discount\n// Body: { \"orderTotal\": 200.0, \"customerTier\": \"GOLD\", \"isFirstOrder\": true }",
+    "requirements": [
+      {
+        "rule": "Loyalty Tier Base Rates",
+        "detail": "Assign base discount by tier (case-insensitive, null-safe): \"GOLD\" -> 15.0%, \"SILVER\" -> 10.0%, \"REGULAR\" or any other/null tier -> 5.0%."
+      },
+      {
+        "rule": "First-Order Bonus",
+        "detail": "When isFirstOrder is true, add an additional +5.0% bonus to the base discount percentage."
+      },
+      {
+        "rule": "Maximum Discount Cap",
+        "detail": "Cap the total discountPercentage at a maximum of 30.0% (Math.min(discount, 30.0))."
+      },
+      {
+        "rule": "Final Payable Amount",
+        "detail": "Compute finalAmount = orderTotal * (1.0 - discountPercentage / 100.0) and return new DiscountResult(discountPercentage, finalAmount)."
+      }
+    ],
+    "examples": [
+      {
+        "label": "GOLD + First Order",
+        "input": "calculateDiscount(200.0, \"GOLD\", true)",
+        "output": "DiscountResult[discountPercentage=20.0, finalAmount=160.0]"
+      },
+      {
+        "label": "SILVER Returning",
+        "input": "calculateDiscount(100.0, \"SILVER\", false)",
+        "output": "DiscountResult[discountPercentage=10.0, finalAmount=90.0]"
+      },
+      {
+        "label": "REGULAR / Unknown Tier",
+        "input": "calculateDiscount(100.0, \"REGULAR\", false)",
+        "output": "DiscountResult[discountPercentage=5.0, finalAmount=95.0]"
+      }
+    ],
+    "architectureNotes": "Handle null customerTier gracefully by defaulting to REGULAR (5.0%) instead of throwing a NullPointerException. Avoid integer division when computing (discountPercentage / 100.0).",
+    "verificationCriteria": [
+      "JUnit 5 Test 1: GOLD tier computes 15% base and 20% with first-order bonus",
+      "JUnit 5 Test 2: SILVER tier computes 10% base and 15% with first-order bonus",
+      "JUnit 5 Test 3: REGULAR / unknown / null tiers default safely to 5% and respect 30% max cap"
+    ]
+  }
+}

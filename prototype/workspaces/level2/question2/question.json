@@ -1,0 +1,54 @@
+{
+  "id": "L2-Q2",
+  "code": "ANG-EMPLOYEE-API",
+  "level": 2,
+  "questionSlot": "question2",
+  "workspaceKey": "level2/question2",
+  "title": "Employee Directory API Service with Custom Headers",
+  "category": "FRONTEND_API_SERVICE",
+  "technology": "Angular 18 & TypeScript 5.4",
+  "difficulty": "MEDIUM",
+  "basePoints": 1000,
+  "description": "Inspect EmployeeController.java and implement getEmployee() and updateDepartment() in frontend/src/app/services/employee.service.ts with the required X-Department-Key header.",
+  "editableFiles": [
+    "backend/src/main/java/com/codearena/controller/EmployeeController.java",
+    "frontend/src/app/services/employee.service.ts"
+  ],
+  "problemStatement": {
+    "scenario": "The HR administration portal allows managers to inspect employee profiles and transfer employees across departments. Department mutations are guarded on the Spring Boot backend by a mandatory custom security header.",
+    "objective": "Inspect EmployeeController.java and implement getEmployee() and updateDepartment() in frontend/src/app/services/employee.service.ts with the required X-Department-Key header.",
+    "methodOrApiContract": "// Backend REST Contract (EmployeeController.java)\nGET /api/v1/employees/{id} -> EmployeeDTO\nPUT /api/v1/employees/{id}/department\n    Header: X-Department-Key: DEPT-SEC-2026\n    Body: department (string) -> EmployeeDTO\n\n// Angular Service Methods (employee.service.ts)\ngetEmployee(id: string): Observable<Employee>\nupdateDepartment(id: string, department: string): Observable<Employee>",
+    "requirements": [
+      {
+        "rule": "Employee Lookup by Path ID",
+        "detail": "Implement getEmployee(id: string): Observable<Employee> invoking this.http.get<Employee>(`${this.baseUrl}/${id}`)."
+      },
+      {
+        "rule": "Department Update via HTTP PUT",
+        "detail": "Implement updateDepartment(id: string, department: string): Observable<Employee> calling this.http.put<Employee>(`${this.baseUrl}/${id}/department`, department, { headers })."
+      },
+      {
+        "rule": "Custom Security Header Attachment",
+        "detail": "Build HttpHeaders with { \"X-Department-Key\": \"DEPT-SEC-2026\" } (or new HttpHeaders().set(\"X-Department-Key\", \"DEPT-SEC-2026\")) and pass it in the PUT request options."
+      }
+    ],
+    "examples": [
+      {
+        "label": "Get Employee",
+        "input": "employeeService.getEmployee(\"EMP-42\")",
+        "output": "GET http://localhost:8080/api/v1/employees/EMP-42"
+      },
+      {
+        "label": "Transfer Department",
+        "input": "employeeService.updateDepartment(\"EMP-42\", \"Platform\")",
+        "output": "PUT http://localhost:8080/api/v1/employees/EMP-42/department [Header X-Department-Key: DEPT-SEC-2026]"
+      }
+    ],
+    "architectureNotes": "Spring Boot rejects requests missing @RequestHeader(\"X-Department-Key\") with HTTP 400 Bad Request. Always construct HttpHeaders immutably.",
+    "verificationCriteria": [
+      "Contract Check 1: getEmployee() interpolates /{id} and returns Observable<Employee>",
+      "Contract Check 2: updateDepartment() calls HTTP PUT to /{id}/department",
+      "Contract Check 3: Attaches HttpHeaders with X-Department-Key: DEPT-SEC-2026"
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "L4-Q2",
+  "code": "E2E-FEEDBACK-RATING",
+  "level": 4,
+  "questionSlot": "question2",
+  "workspaceKey": "level4/question2",
+  "title": "Customer Feedback & Sentiment Feature",
+  "category": "FULLSTACK_FEATURE_DEVELOPMENT",
+  "technology": "Spring Boot 3.3 & Angular 18",
+  "difficulty": "HARD",
+  "basePoints": 1000,
+  "description": "Implement the full-stack Feedback & Sentiment vertical slice across JPA Entity, Repository, Telemetry Publisher, Processing Service, REST Controller, and Angular Star Rating UI.",
+  "editableFiles": [
+    "backend/src/main/java/com/codearena/entity/CustomerFeedback.java",
+    "backend/src/main/java/com/codearena/repository/FeedbackRepository.java",
+    "backend/src/main/java/com/codearena/event/FeedbackTelemetryPublisher.java",
+    "backend/src/main/java/com/codearena/service/FeedbackProcessingService.java",
+    "backend/src/main/java/com/codearena/controller/FeedbackController.java",
+    "frontend/src/app/services/feedback.service.ts",
+    "frontend/src/app/components/feedback.component.ts"
+  ],
+  "problemStatement": {
+    "scenario": "Customer Experience wants an end-to-end feedback and sentiment monitoring workflow. Valid reviews (rating 1–5, comment >= 10 chars) are persisted to JPA storage, while low ratings (< 3 stars) automatically fire a telemetry alert to support operations.",
+    "objective": "Implement the full-stack Feedback & Sentiment vertical slice across JPA Entity, Repository, Telemetry Publisher, Processing Service, REST Controller, and Angular Star Rating UI.",
+    "methodOrApiContract": "// Backend REST API\nPOST /api/feedback\nBody: { \"rating\": 5, \"comment\": \"Excellent onboarding workflow!\" }\n201 Created -> { \"id\": 1, \"positiveSentiment\": true, \"message\": \"Feedback recorded\" }\n400 Bad Request -> if rating < 1 || rating > 5 || comment.length() < 10",
+    "requirements": [
+      {
+        "rule": "Tier 1 — JPA Entity & Repository",
+        "detail": "Annotate CustomerFeedback.java with @Entity, @Table, @Id @GeneratedValue, and ensure FeedbackRepository exposes findAverageRating() and countByRatingLessThan(int)."
+      },
+      {
+        "rule": "Tier 2 — Transactional Validation & Sentiment",
+        "detail": "In FeedbackProcessingService, validate rating in [1..5] and comment length >= 10, classify positiveSentiment = (rating >= 4), and persist via FeedbackRepository."
+      },
+      {
+        "rule": "Tier 3 — Low-Rating Telemetry Alert",
+        "detail": "When rating < 3, invoke FeedbackTelemetryPublisher.publishLowRatingAlert(...) to trigger support escalation."
+      },
+      {
+        "rule": "Tier 4 — REST Controller Contract",
+        "detail": "In FeedbackController, delegate to FeedbackProcessingService and return ResponseEntity with HttpStatus.CREATED (201) and FeedbackResult."
+      },
+      {
+        "rule": "Tier 5 — Angular Reactive Star Rating Component",
+        "detail": "In feedback.component.ts, submit valid form values via feedbackService.submitFeedback(), display sentiment result, and handle validation/error states."
+      }
+    ],
+    "examples": [
+      {
+        "label": "Positive Review",
+        "input": "POST /api/feedback { \"rating\": 5, \"comment\": \"Fast and reliable service!\" }",
+        "output": "201 Created -> { positiveSentiment: true }"
+      },
+      {
+        "label": "Low Rating Alert",
+        "input": "POST /api/feedback { \"rating\": 2, \"comment\": \"Checkout timed out twice.\" }",
+        "output": "201 Created + LowRatingAlert telemetry event triggered"
+      }
+    ],
+    "architectureNotes": "Enforce rating and comment validation on BOTH the Angular Reactive Form and the Spring Boot Service layer so direct API calls cannot bypass rules.",
+    "verificationCriteria": [
+      "Tier 1: CustomerFeedback @Entity and FeedbackRepository custom queries",
+      "Tier 2: Service enforces rating 1-5 and comment >= 10 chars inside @Transactional",
+      "Tier 3: Telemetry alert published whenever rating < 3",
+      "Tier 4: REST Controller returns 201 CREATED with FeedbackResult",
+      "Tier 5: Angular FeedbackComponent subscribes to FeedbackService and renders feedback status"
+    ]
+  }
+}

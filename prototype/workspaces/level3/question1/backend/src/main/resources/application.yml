@@ -1,0 +1,6 @@
+server:
+  port: 8080
+app:
+  cors:
+    # BUG: restricted to 3000 instead of Angular 4200
+    allowed-origins: "http://localhost:3000"

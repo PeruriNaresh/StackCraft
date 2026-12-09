@@ -1,0 +1,69 @@
+{
+  "id": "L4-Q1",
+  "code": "E2E-COURSE-ENROLL",
+  "level": 4,
+  "questionSlot": "question1",
+  "workspaceKey": "level4/question1",
+  "title": "Course Enrollment Full-Stack Feature",
+  "category": "FULLSTACK_FEATURE_DEVELOPMENT",
+  "technology": "Spring Boot 3.3 & Angular 18",
+  "difficulty": "HARD",
+  "basePoints": 1000,
+  "description": "Complete all 5 tiers across CourseEnrollment, EnrollmentRepository, EnrollmentEventPublisher, EnrollmentService, EnrollmentController, enrollment.service.ts, and enrollment.component.ts.",
+  "editableFiles": [
+    "backend/src/main/java/com/codearena/entity/CourseEnrollment.java",
+    "backend/src/main/java/com/codearena/repository/EnrollmentRepository.java",
+    "backend/src/main/java/com/codearena/event/EnrollmentEventPublisher.java",
+    "backend/src/main/java/com/codearena/service/EnrollmentService.java",
+    "backend/src/main/java/com/codearena/controller/EnrollmentController.java",
+    "frontend/src/app/services/enrollment.service.ts",
+    "frontend/src/app/components/enrollment.component.ts"
+  ],
+  "problemStatement": {
+    "scenario": "Build a complete multi-tier Course Enrollment vertical slice for the enterprise LMS. Courses have a strict 30-seat cap, duplicate student enrollments must be blocked, successful enrollments must emit an audit event, and the Angular UI must display live remaining capacity.",
+    "objective": "Complete all 5 tiers across CourseEnrollment, EnrollmentRepository, EnrollmentEventPublisher, EnrollmentService, EnrollmentController, enrollment.service.ts, and enrollment.component.ts.",
+    "methodOrApiContract": "// Backend REST API\nPOST /api/enrollments\nBody: { \"studentId\": \"STU-101\", \"courseCode\": \"CS-401\" }\n201 Created  -> { \"enrollmentId\": 1, \"status\": \"ENROLLED\", \"message\": \"...\", \"remainingSeats\": 29 }\n409 Conflict -> when course capacity (30) is full or student is already enrolled",
+    "requirements": [
+      {
+        "rule": "Tier 1 — JPA Entity & Repository",
+        "detail": "Annotate CourseEnrollment.java with @Entity, @Table(name = \"course_enrollments\"), and @Id @GeneratedValue on id. Ensure EnrollmentRepository declares countByCourseCode and existsByStudentIdAndCourseCode."
+      },
+      {
+        "rule": "Tier 2 — Transactional Business Service",
+        "detail": "In EnrollmentService.enrollStudent(), reject duplicate enrollments (existsByStudentIdAndCourseCode) and full courses (countByCourseCode >= 30). Save CourseEnrollment and compute remainingSeats = 30 - currentCount."
+      },
+      {
+        "rule": "Tier 3 — Domain Event Publisher",
+        "detail": "In EnrollmentEventPublisher, dispatch EnrollmentConfirmedEvent after saving so downstream audit listeners are notified."
+      },
+      {
+        "rule": "Tier 4 — REST Controller Status Mapping",
+        "detail": "In EnrollmentController.enroll(), invoke enrollmentService.enrollStudent() and return ResponseEntity with HttpStatus.CREATED (201) on success or HttpStatus.CONFLICT (409) when full/duplicate."
+      },
+      {
+        "rule": "Tier 5 — Reactive Angular Client",
+        "detail": "In enrollment.component.ts onEnroll(), validate enrollForm, invoke enrollmentService.enroll(this.enrollForm.value), subscribe to update remainingSeats, message, and isSuccess, and handle error responses."
+      }
+    ],
+    "examples": [
+      {
+        "label": "Successful Enrollment",
+        "input": "POST /api/enrollments { \"studentId\": \"STU-01\", \"courseCode\": \"SPRING-101\" }",
+        "output": "201 Created -> { status: \"ENROLLED\", remainingSeats: 29 }"
+      },
+      {
+        "label": "Capacity Reached / Duplicate",
+        "input": "Duplicate studentId + courseCode or 31st seat",
+        "output": "409 Conflict -> { status: \"CONFLICT\", remainingSeats: 0 }"
+      }
+    ],
+    "architectureNotes": "Keep transaction boundaries on @Service (@Transactional), never inside the @RestController. Always subscribe to the Observable in Angular and update UI state in both next and error callbacks.",
+    "verificationCriteria": [
+      "Tier 1: JPA @Entity mapping and Repository query contracts",
+      "Tier 2: @Transactional service enforcing capacity <= 30 and duplicate prevention",
+      "Tier 3: EnrollmentEventPublisher invoked upon confirmed enrollment",
+      "Tier 4: REST Controller mapping 201 CREATED vs 409 CONFLICT",
+      "Tier 5: Angular Reactive Form validation and Observable subscription updating UI"
+    ]
+  }
+}

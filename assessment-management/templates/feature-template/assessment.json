@@ -1,0 +1,43 @@
+{
+  "templateId": "feature-template",
+  "templateVersion": "2.0.0",
+  "name": "End-to-End Enterprise Feature Template",
+  "type": "FULL_STACK_FEATURE",
+  "level": 4,
+  "runtime": "Spring Boot 3.5 + Angular 19 + PostgreSQL",
+  "runtimeConfig": {
+    "baseImage": "stackcraft/fullstack-e2e-jdk21-ng19:3.5.0",
+    "ephemeral": true,
+    "cpuQuota": "2.0",
+    "memoryLimitMb": 2048,
+    "pidsLimit": 192,
+    "networkMode": "none",
+    "timeoutSeconds": 120
+  },
+  "evaluationStrategy": "FULLSTACK_INTEGRATION_SUITE",
+  "description": "End-to-end feature implementation across JPA Entity, Repository, Transactional Service, Domain Event Publisher, REST Controller, and Reactive Angular UI.",
+  "editableFiles": [
+    "backend/src/main/java/com/codearena/entity/",
+    "backend/src/main/java/com/codearena/repository/",
+    "backend/src/main/java/com/codearena/service/",
+    "backend/src/main/java/com/codearena/event/",
+    "backend/src/main/java/com/codearena/controller/",
+    "frontend/src/app/services/",
+    "frontend/src/app/components/"
+  ],
+  "readOnlyFiles": [
+    "backend/pom.xml",
+    "backend/src/main/resources/application.yml",
+    "backend/src/main/java/com/codearena/EnterpriseApplication.java",
+    "frontend/package.json",
+    "frontend/angular.json",
+    "hidden-tests/"
+  ],
+  "datasetConfig": {
+    "seedMode": "SCHEMA_SEED_SQL",
+    "fixturePath": "datasets/feature-seed.sql"
+  },
+  "variantParameters": {
+    "featureDomains": ["CourseEnrollment", "CustomerFeedback", "ExpenseApproval", "OrderFulfillment", "AppointmentScheduler"]
+  }
+}

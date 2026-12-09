@@ -1,0 +1,69 @@
+{
+  "id": "L4-Q4",
+  "code": "E2E-TICKET-ESCALATION",
+  "level": 4,
+  "questionSlot": "question4",
+  "workspaceKey": "level4/question4",
+  "title": "Support Ticket SLA & Priority Escalation Engine",
+  "category": "FULL_FEATURE_DEV",
+  "technology": "Spring Boot 4.1 & Angular 19",
+  "difficulty": "HARD",
+  "basePoints": 1000,
+  "description": "Build the full-stack Support Ticket & Priority Escalation feature across SupportTicket, TicketRepository, EscalationEventPublisher, TicketEscalationService, TicketController, ticket.service.ts, and ticket-form.component.ts.",
+  "editableFiles": [
+    "backend/src/main/java/com/codearena/entity/SupportTicket.java",
+    "backend/src/main/java/com/codearena/repository/TicketRepository.java",
+    "backend/src/main/java/com/codearena/event/EscalationEventPublisher.java",
+    "backend/src/main/java/com/codearena/service/TicketEscalationService.java",
+    "backend/src/main/java/com/codearena/controller/TicketController.java",
+    "frontend/src/app/services/ticket.service.ts",
+    "frontend/src/app/components/ticket-form.component.ts"
+  ],
+  "problemStatement": {
+    "scenario": "Enterprise SRE operations require an incident ticket intake and SLA escalation workflow. Every incoming ticket must be persisted in JPA storage, and any CRITICAL priority ticket must immediately dispatch a pager escalation alert.",
+    "objective": "Build the full-stack Support Ticket & Priority Escalation feature across SupportTicket, TicketRepository, EscalationEventPublisher, TicketEscalationService, TicketController, ticket.service.ts, and ticket-form.component.ts.",
+    "methodOrApiContract": "// Backend REST API\nPOST /api/v1/tickets\nBody: { \"subject\": \"Database Primary Failover\", \"priority\": \"CRITICAL\" }\n201 Created -> { \"ticketId\": 1, \"priority\": \"CRITICAL\", \"status\": \"ESCALATED\" | \"OPEN\" }",
+    "requirements": [
+      {
+        "rule": "Tier 1 — JPA Entity & Repository",
+        "detail": "Ensure SupportTicket.java has @Entity, @Table(name = \"support_tickets\"), @Id @GeneratedValue, getters/setters, and TicketRepository extends JpaRepository with findByPriority and countByStatus."
+      },
+      {
+        "rule": "Tier 2 — Transactional Escalation Service",
+        "detail": "In TicketEscalationService.createAndEvaluateTicket(), inject TicketRepository and EscalationEventPublisher, validate non-blank subject, persist SupportTicket with status \"ESCALATED\" (for CRITICAL) or \"OPEN\", and return status."
+      },
+      {
+        "rule": "Tier 3 — Critical SLA Pager Dispatch",
+        "detail": "When priority equals \"CRITICAL\" (case-insensitive), call escalationEventPublisher.publishEscalationAlert(saved.getId(), priority)."
+      },
+      {
+        "rule": "Tier 4 — REST Controller Contract",
+        "detail": "In TicketController (@PostMapping on /api/v1/tickets), inject TicketEscalationService, delegate ticket creation, and return ResponseEntity with HttpStatus.CREATED."
+      },
+      {
+        "rule": "Tier 5 — Angular Reactive Ticket Form",
+        "detail": "In ticket-form.component.ts, implement submitTicket() checking form.valid, calling this.ticketService.createTicket(this.form.value).subscribe(...), and surfacing confirmation/error feedback."
+      }
+    ],
+    "examples": [
+      {
+        "label": "CRITICAL Incident",
+        "input": "POST /api/v1/tickets { \"subject\": \"Payment Gateway Down\", \"priority\": \"CRITICAL\" }",
+        "output": "201 Created -> status: \"ESCALATED\" + EscalationEventPublisher alert fired"
+      },
+      {
+        "label": "Standard Ticket",
+        "input": "POST /api/v1/tickets { \"subject\": \"Update logo\", \"priority\": \"MEDIUM\" }",
+        "output": "201 Created -> status: \"OPEN\" (no pager escalation)"
+      }
+    ],
+    "architectureNotes": "Keep @Transactional on TicketEscalationService so database persistence and escalation workflow remain consistent, and ensure constructor injection is used in both service and controller.",
+    "verificationCriteria": [
+      "Tier 1: SupportTicket @Entity and TicketRepository persistence contracts",
+      "Tier 2: @Transactional TicketEscalationService persists ticket and sets ESCALATED vs OPEN",
+      "Tier 3: EscalationEventPublisher triggered specifically for CRITICAL tickets",
+      "Tier 4: TicketController exposes POST /api/v1/tickets with 201 CREATED response",
+      "Tier 5: TicketFormComponent validates Reactive Form and subscribes to TicketService"
+    ]
+  }
+}

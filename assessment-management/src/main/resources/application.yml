@@ -1,0 +1,57 @@
+server:
+  port: ${SERVER_PORT:8081}
+  servlet:
+    context-path: ${SERVER_CONTEXT_PATH:/api/v1}
+
+spring:
+  application:
+    name: ${SPRING_APP_NAME:assessment-management}
+  datasource:
+    url: jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5432}/${PGDATABASE:stackcraft}
+    username: ${PGUSER:postgres}
+    password: ${PGPASSWORD:PgLocal#84River!}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    show-sql: ${JPA_SHOW_SQL:false}
+    properties:
+      hibernate:
+        format_sql: true
+
+stackcraft:
+  paths:
+    workspaces-root: ${WORKSPACES_ROOT_DIR:../prototype/workspaces}
+    sessions-runtime: ${SESSIONS_RUNTIME_DIR:../prototype/runtime-sessions}
+    templates-root: ${TEMPLATES_DIR:./templates}
+    springboot-base-template: ${BASE_SPRINGBOOT_TEMPLATE_DIR:./templates/springboot-workspace-base}
+    hidden-tests-root: ${HIDDEN_TESTS_DIR:./hidden-tests}
+  rotation:
+    level-count: ${LEVEL_COUNT:4}
+    strategy: ${ROTATION_STRATEGY:ROUND_ROBIN}
+  assessment:
+    duration-seconds: ${EXAM_DURATION_SECONDS:2700}
+    max-level-score: ${MAX_LEVEL_SCORE:1000}
+    pass-score-threshold: ${PASS_SCORE_THRESHOLD:2800}
+  proctoring:
+    require-fullscreen: ${REQUIRE_FULLSCREEN:true}
+    fullscreen-warning-seconds: ${FULLSCREEN_WARNING_SECONDS:10}
+    restrict-tab-switching: ${RESTRICT_TAB_SWITCHING:true}
+    tab-switch-warning-seconds: ${TAB_SWITCH_WARNING_SECONDS:10}
+  execution:
+    engine: ${EXECUTION_ENGINE:EPHEMERAL_JVM}
+    java-home: ${JAVA_HOME_PATH:}
+    maven-bin: ${MAVEN_BIN_PATH:}
+    max-cpu-cores: ${EXECUTION_MAX_CPU:1}
+    max-memory-mb: ${JVM_MAX_HEAP_MB:384}
+    run-timeout-ms: ${RUN_TIMEOUT_MS:20000}
+    session-idle-ttl-hours: ${SESSION_IDLE_TTL_HOURS:2}
+    session-cleanup-interval-ms: ${SESSION_CLEANUP_INTERVAL_MS:60000}
+    on-demand-runtime: true
+    cors-default-origins: ${CORS_DEFAULT_ORIGINS:http://localhost:4200}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

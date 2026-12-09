@@ -1,0 +1,39 @@
+{
+  "templateId": "java-validation-template",
+  "templateVersion": "2.0.0",
+  "name": "Java Fundamentals & Validation Template",
+  "type": "JAVA_FUNDAMENTALS",
+  "level": 1,
+  "runtime": "Spring Boot 3.5 (Java 21)",
+  "runtimeConfig": {
+    "baseImage": "stackcraft/springboot-jdk21-mvn:3.5.0",
+    "ephemeral": true,
+    "cpuQuota": "1.0",
+    "memoryLimitMb": 1024,
+    "pidsLimit": 128,
+    "networkMode": "none",
+    "timeoutSeconds": 60
+  },
+  "evaluationStrategy": "HIDDEN_JUNIT_TESTS",
+  "description": "Assess Java coding ability within an enterprise Spring Boot project (Input Validation, Exceptions, Streams, DTOs). Single parameterized template supporting 100+ domain variants.",
+  "editableFiles": [
+    "backend/src/main/java/com/codearena/service/CustomerService.java",
+    "backend/src/main/java/com/codearena/service/UserValidationService.java",
+    "backend/src/main/java/com/codearena/service/OrderDiscountService.java",
+    "backend/src/main/java/com/codearena/service/InventoryService.java"
+  ],
+  "readOnlyFiles": [
+    "backend/pom.xml",
+    "backend/src/main/resources/application.yml",
+    "backend/src/main/java/com/codearena/EnterpriseApplication.java",
+    "hidden-tests/"
+  ],
+  "datasetConfig": {
+    "seedMode": "DETERMINISTIC_PER_VARIANT",
+    "fixturePath": "datasets/validation-fixtures.json"
+  },
+  "variantParameters": {
+    "supportedDomains": ["UserValidation", "OrderDiscount", "InventoryReservation", "LoanEligibility", "InvoiceTax", "CustomerOnboarding"],
+    "configurableRules": ["minAge", "maxDiscountCap", "lowStockThreshold", "regexPattern"]
+  }
+}

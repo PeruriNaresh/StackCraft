@@ -1,0 +1,68 @@
+{
+  "id": "L1-Q1",
+  "code": "SVC-USER-VALIDATE",
+  "level": 1,
+  "questionSlot": "question1",
+  "workspaceKey": "level1/question1",
+  "title": "User Registration Validation Service",
+  "category": "SERVICE_IMPLEMENTATION",
+  "technology": "Spring Boot 3.3 (Java 21)",
+  "difficulty": "EASY",
+  "basePoints": 1000,
+  "description": "Implement the validateUser(String email, int age, String password) method inside UserValidationService.java returning a ValidationResult record.",
+  "editableFiles": [
+    "backend/src/main/java/com/codearena/service/UserValidationService.java"
+  ],
+  "problemStatement": {
+    "scenario": "Your team is onboarding new trainees onto the enterprise portal. Before persisting user registration records, the backend service layer must enforce strict input validation rules so malformed emails, underage applicants, and weak passwords are rejected deterministically with clear error messages.",
+    "objective": "Implement the validateUser(String email, int age, String password) method inside UserValidationService.java returning a ValidationResult record.",
+    "methodOrApiContract": "public record ValidationResult(boolean isValid, String message) {}\n\npublic ValidationResult validateUser(String email, int age, String password)\n// Live API Bridge: POST /api/v1/users/validate\n// Body: { \"email\": \"dev@stackcraft.io\", \"age\": 24, \"password\": \"Password1\" }",
+    "requirements": [
+      {
+        "rule": "Email Format Validation",
+        "detail": "If email is null or does not contain \"@\", return new ValidationResult(false, \"Invalid email format\")."
+      },
+      {
+        "rule": "Minimum Age Enforcement",
+        "detail": "If age < 18, return new ValidationResult(false, \"User must be at least 18 years old\")."
+      },
+      {
+        "rule": "Password Complexity Check",
+        "detail": "If password is null, has length < 8, or contains no numeric digit (0-9), return new ValidationResult(false, \"Password must be at least 8 characters and contain a number\")."
+      },
+      {
+        "rule": "Valid Registration Approval",
+        "detail": "If all three constraints pass, return new ValidationResult(true, \"Validation passed\")."
+      }
+    ],
+    "examples": [
+      {
+        "label": "Valid User",
+        "input": "validateUser(\"alex@stackcraft.io\", 24, \"SecurePass1\")",
+        "output": "ValidationResult[isValid=true, message=\"Validation passed\"]"
+      },
+      {
+        "label": "Invalid Email",
+        "input": "validateUser(\"invalid-email\", 24, \"SecurePass1\")",
+        "output": "ValidationResult[isValid=false, message=\"Invalid email format\"]"
+      },
+      {
+        "label": "Underage User",
+        "input": "validateUser(\"alex@stackcraft.io\", 16, \"SecurePass1\")",
+        "output": "ValidationResult[isValid=false, message=\"User must be at least 18 years old\"]"
+      },
+      {
+        "label": "Weak Password",
+        "input": "validateUser(\"alex@stackcraft.io\", 24, \"nodigits\")",
+        "output": "ValidationResult[isValid=false, message=\"Password must be at least 8 characters and contain a number\"]"
+      }
+    ],
+    "architectureNotes": "Evaluate rules in strict top-to-bottom order (email -> age -> password) and guard against null strings before invoking .contains() or .length() to avoid NullPointerException. Keep the @Service stereotype intact.",
+    "verificationCriteria": [
+      "JUnit 5 Test 1: Rejects null or malformed emails missing \"@\"",
+      "JUnit 5 Test 2: Rejects users strictly under age 18 (age 18 must pass)",
+      "JUnit 5 Test 3: Rejects short passwords (< 8 chars) or passwords without any digit (0-9)",
+      "JUnit 5 Test 4: Approves valid registration payloads with exact success message"
+    ]
+  }
+}

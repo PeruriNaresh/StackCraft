@@ -1,0 +1,54 @@
+{
+  "id": "L3-Q2",
+  "code": "BUG-PATH-VS-PARAM",
+  "level": 3,
+  "questionSlot": "question2",
+  "workspaceKey": "level3/question2",
+  "title": "@PathVariable vs @RequestParam Routing Bug Fix",
+  "category": "FULLSTACK_BUG_FIXING",
+  "technology": "Spring Boot 3.3 & Angular 18",
+  "difficulty": "MEDIUM",
+  "basePoints": 1000,
+  "description": "Analyze the contract mismatch between UserProfileController.java and frontend/src/app/services/user-profile.service.ts, and fix the frontend request URL.",
+  "editableFiles": [
+    "frontend/src/app/services/user-profile.service.ts",
+    "backend/src/main/java/com/codearena/controller/UserProfileController.java"
+  ],
+  "problemStatement": {
+    "scenario": "Users clicking on a teammate profile in the directory are hitting HTTP 404 Not Found. Backend logs show no matching route for GET /api/users?userId=..., even though UserProfileController is deployed and healthy.",
+    "objective": "Analyze the contract mismatch between UserProfileController.java and frontend/src/app/services/user-profile.service.ts, and fix the frontend request URL.",
+    "methodOrApiContract": "// Backend Endpoint (UserProfileController.java)\n@GetMapping(\"/{userId}\") -> GET /api/users/{userId}\n\n// Broken Frontend Call (user-profile.service.ts)\nthis.http.get('http://localhost:8080/api/users?userId=' + userId)  // <-- BUG (404!)",
+    "requirements": [
+      {
+        "rule": "Align Frontend URL with @PathVariable",
+        "detail": "In user-profile.service.ts, replace the query parameter URL (?userId=...) with a path segment: `http://localhost:8080/api/users/${userId}`."
+      },
+      {
+        "rule": "Remove Query Parameter Fragment",
+        "detail": "Ensure \"?userId=\" is completely removed so requests route cleanly to @GetMapping(\"/{userId}\") on UserProfileController."
+      },
+      {
+        "rule": "Keep Backend REST Contract Intact",
+        "detail": "Do not break the RESTful resource URL /api/users/{userId} defined in UserProfileController.java."
+      }
+    ],
+    "examples": [
+      {
+        "label": "Before (404)",
+        "input": "getUserProfile(\"u-104\")",
+        "output": "GET http://localhost:8080/api/users?userId=u-104 -> 404 Not Found"
+      },
+      {
+        "label": "After (200 OK)",
+        "input": "getUserProfile(\"u-104\")",
+        "output": "GET http://localhost:8080/api/users/u-104 -> { userId: \"u-104\", status: \"Active\" }"
+      }
+    ],
+    "architectureNotes": "REST resource identifiers belong in the URL path (@PathVariable), whereas filtering/pagination options belong in query params (@RequestParam).",
+    "verificationCriteria": [
+      "Diagnostic Check 1: Query parameter \"?userId=\" removed from UserProfileService",
+      "Diagnostic Check 2: Request interpolates userId into path /api/users/${userId}",
+      "Diagnostic Check 3: Spring Boot UserProfileController compiles and resolves /api/users/{userId}"
+    ]
+  }
+}

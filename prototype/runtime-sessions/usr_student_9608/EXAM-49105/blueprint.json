@@ -1,0 +1,97 @@
+{
+  "blueprintId": "BP-20261207-9F04A6",
+  "sessionCode": "SESSION-20261207-9105",
+  "sessionId": "EXAM-49105",
+  "studentId": "usr_student_9608",
+  "immutable": true,
+  "rotationSetNumber": 38,
+  "rotationStrategy": "ROUND_ROBIN",
+  "deterministicSeed": "3df361eeb66ba0d9",
+  "integrityHash": "9F04A6BD625E",
+  "navigationStrategy": "SEQUENTIAL_LEVEL_LOCKING",
+  "runtimeModel": "EPHEMERAL_ON_DEMAND",
+  "workspacesRoot": "C:\\Users\\MounaSumaMandava\\Desktop\\FullStackAssessmentPlatform\\prototype\\workspaces",
+  "durationSeconds": 2700,
+  "createdAt": "2026-12-07T09:34:06.322Z",
+  "levels": [
+    {
+      "level": 1,
+      "workspaceKey": "level1/question2",
+      "questionSlot": "question2",
+      "questionId": "L1-Q2",
+      "questionCode": "SVC-ORDER-DISCOUNT",
+      "title": "Order Tiered Discount Calculator Service",
+      "templateId": "java-validation-template",
+      "templateVersion": "2.0.0",
+      "editableFiles": [
+        "backend/src/main/java/com/codearena/service/OrderDiscountService.java"
+      ],
+      "readOnlyFiles": [
+        "backend/pom.xml"
+      ],
+      "evaluationStrategy": "HIDDEN_JUNIT_TESTS"
+    },
+    {
+      "level": 2,
+      "workspaceKey": "level2/question2",
+      "questionSlot": "question2",
+      "questionId": "L2-Q2",
+      "questionCode": "ANG-EMPLOYEE-API",
+      "title": "Employee Directory API Service with Custom Headers",
+      "templateId": "angular-template",
+      "templateVersion": "2.0.0",
+      "editableFiles": [
+        "backend/src/main/java/com/codearena/controller/EmployeeController.java",
+        "frontend/src/app/services/employee.service.ts"
+      ],
+      "readOnlyFiles": [
+        "backend/pom.xml",
+        "frontend/package.json"
+      ],
+      "evaluationStrategy": "ANGULAR_CONTRACT_VALIDATION"
+    },
+    {
+      "level": 3,
+      "workspaceKey": "level3/question2",
+      "questionSlot": "question2",
+      "questionId": "L3-Q2",
+      "questionCode": "BUG-PATH-VS-PARAM",
+      "title": "@PathVariable vs @RequestParam Routing Bug Fix",
+      "templateId": "debugging-template",
+      "templateVersion": "2.0.0",
+      "editableFiles": [
+        "frontend/src/app/services/user-profile.service.ts",
+        "backend/src/main/java/com/codearena/controller/UserProfileController.java"
+      ],
+      "readOnlyFiles": [
+        "backend/pom.xml",
+        "frontend/package.json"
+      ],
+      "evaluationStrategy": "RUNTIME_HEALTH_AND_DIAGNOSTICS"
+    },
+    {
+      "level": 4,
+      "workspaceKey": "level4/question2",
+      "questionSlot": "question2",
+      "questionId": "L4-Q2",
+      "questionCode": "E2E-FEEDBACK-RATING",
+      "title": "Customer Feedback & Sentiment Feature",
+      "templateId": "feature-template",
+      "templateVersion": "2.0.0",
+      "editableFiles": [
+        "backend/src/main/java/com/codearena/entity/CustomerFeedback.java",
+        "backend/src/main/java/com/codearena/repository/FeedbackRepository.java",
+        "backend/src/main/java/com/codearena/event/FeedbackTelemetryPublisher.java",
+        "backend/src/main/java/com/codearena/service/FeedbackProcessingService.java",
+        "backend/src/main/java/com/codearena/controller/FeedbackController.java",
+        "frontend/src/app/services/feedback.service.ts",
+        "frontend/src/app/components/feedback.component.ts"
+      ],
+      "readOnlyFiles": [
+        "backend/pom.xml",
+        "frontend/package.json"
+      ],
+      "evaluationStrategy": "FULLSTACK_INTEGRATION_SUITE"
+    }
+  ]
+}

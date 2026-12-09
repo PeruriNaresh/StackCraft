@@ -1,0 +1,40 @@
+{
+  "templateId": "angular-template",
+  "templateVersion": "2.0.0",
+  "name": "Angular Integration Template",
+  "type": "ANGULAR_INTEGRATION",
+  "level": 2,
+  "runtime": "Angular 19 & Spring Boot 3.5 Mock Backend",
+  "runtimeConfig": {
+    "baseImage": "stackcraft/angular19-node22:19.1.0",
+    "ephemeral": true,
+    "cpuQuota": "1.0",
+    "memoryLimitMb": 1024,
+    "pidsLimit": 128,
+    "networkMode": "none",
+    "timeoutSeconds": 90
+  },
+  "evaluationStrategy": "ANGULAR_CONTRACT_VALIDATION",
+  "description": "Assess Angular HttpClient integration, RxJS pipelines, Reactive Forms, custom headers, and error resilience against real Spring Boot REST endpoints.",
+  "editableFiles": [
+    "frontend/src/app/services/customer.service.ts",
+    "frontend/src/app/services/product.service.ts",
+    "frontend/src/app/services/employee.service.ts",
+    "frontend/src/app/services/payment.service.ts"
+  ],
+  "readOnlyFiles": [
+    "frontend/package.json",
+    "frontend/angular.json",
+    "backend/pom.xml",
+    "backend/src/main/resources/application.yml",
+    "hidden-tests/"
+  ],
+  "datasetConfig": {
+    "seedMode": "DETERMINISTIC_PER_VARIANT",
+    "fixturePath": "datasets/api-contracts.json"
+  },
+  "variantParameters": {
+    "supportedEndpoints": ["/api/v1/products", "/api/v1/employees", "/api/v1/payments", "/api/v1/customers"],
+    "requiredHeaders": ["X-Department-Key", "X-Idempotency-Key", "Authorization"]
+  }
+}

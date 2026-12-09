@@ -1,0 +1,58 @@
+{
+  "id": "L1-Q4",
+  "code": "SVC-LOAN-ELIGIBILITY",
+  "level": 1,
+  "questionSlot": "question4",
+  "workspaceKey": "level1/question4",
+  "title": "Loan Underwriting Eligibility Service",
+  "category": "SERVICE_IMPLEMENTATION",
+  "technology": "Spring Boot 4.1 (Java 21)",
+  "difficulty": "EASY",
+  "basePoints": 1000,
+  "description": "Implement evaluate(int creditScore, double annualIncome, double existingDebt) in LoanEligibilityService.java returning an EligibilityResult record.",
+  "editableFiles": [
+    "backend/src/main/java/com/codearena/service/LoanEligibilityService.java"
+  ],
+  "problemStatement": {
+    "scenario": "A retail banking underwriting microservice pre-qualifies mortgage and personal loan applicants based on creditworthiness and debt-to-income (DTI) exposure before routing applications to credit officers.",
+    "objective": "Implement evaluate(int creditScore, double annualIncome, double existingDebt) in LoanEligibilityService.java returning an EligibilityResult record.",
+    "methodOrApiContract": "public record EligibilityResult(boolean approved, double maxApprovedAmount, String reason) {}\n\npublic EligibilityResult evaluate(int creditScore, double annualIncome, double existingDebt)\n// Live API Bridge: POST /api/v1/loans/evaluate\n// Body: { \"creditScore\": 740, \"annualIncome\": 90000, \"existingDebt\": 15000 }",
+    "requirements": [
+      {
+        "rule": "Minimum Credit Score Gate",
+        "detail": "If creditScore < 650, return new EligibilityResult(false, 0.0, \"Credit score below minimum threshold (650)\")."
+      },
+      {
+        "rule": "Debt-to-Income (DTI) Ratio Cap",
+        "detail": "If annualIncome <= 0 or existingDebt > annualIncome * 0.40, return new EligibilityResult(false, 0.0, \"Debt-to-income ratio exceeds 40%\")."
+      },
+      {
+        "rule": "Maximum Approved Loan Calculation",
+        "detail": "If eligible, calculate maxApprovedAmount = annualIncome * 4.0 and return new EligibilityResult(true, maxApprovedAmount, \"Approved\")."
+      }
+    ],
+    "examples": [
+      {
+        "label": "Qualified Applicant",
+        "input": "evaluate(740, 100000.0, 20000.0)",
+        "output": "EligibilityResult[approved=true, maxApprovedAmount=400000.0, reason=\"Approved\"]"
+      },
+      {
+        "label": "Low Credit Score",
+        "input": "evaluate(610, 100000.0, 10000.0)",
+        "output": "EligibilityResult[approved=false, maxApprovedAmount=0.0, reason=\"Credit score below minimum threshold (650)\"]"
+      },
+      {
+        "label": "Excessive DTI (> 40%)",
+        "input": "evaluate(720, 80000.0, 40000.0)",
+        "output": "EligibilityResult[approved=false, maxApprovedAmount=0.0, reason=\"Debt-to-income ratio exceeds 40%\"]"
+      }
+    ],
+    "architectureNotes": "Check creditScore < 650 first, then verify annualIncome <= 0 before multiplying or comparing ratios. Boundary values creditScore == 650 and existingDebt == annualIncome * 0.40 are eligible.",
+    "verificationCriteria": [
+      "JUnit 5 Test 1: Rejects applicants with credit score below 650",
+      "JUnit 5 Test 2: Rejects applicants with DTI exceeding 40% or non-positive income",
+      "JUnit 5 Test 3: Approves qualified applicants with maxApprovedAmount = annualIncome * 4.0"
+    ]
+  }
+}

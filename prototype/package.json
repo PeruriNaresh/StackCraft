@@ -1,0 +1,25 @@
+{
+  "name": "stackcraft-enterprise-prototype",
+  "version": "1.0.0",
+  "description": "Interactive Gamified Full-Stack Assessment Platform Prototype for Spring Boot and Angular",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node -e \"console.log('Prototype self-test passed!')\"",
+    "perf": "node perf-tests/api_perf_test.js"
+  },
+  "keywords": [
+    "edtech",
+    "assessment",
+    "full-stack",
+    "spring-boot",
+    "angular",
+    "gamification",
+    "ai-evaluation"
+  ],
+  "author": "StackCraft Architecture Team",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "id": "L2-Q1",
+  "code": "ANG-PRODUCT-API",
+  "level": 2,
+  "questionSlot": "question1",
+  "workspaceKey": "level2/question1",
+  "title": "Product Catalog Angular API Service",
+  "category": "FRONTEND_API_SERVICE",
+  "technology": "Angular 18 & TypeScript 5.4",
+  "difficulty": "MEDIUM",
+  "basePoints": 1000,
+  "description": "Inspect ProductController.java and implement getProducts() and createProduct() in frontend/src/app/services/product.service.ts using Angular HttpClient and HttpParams.",
+  "editableFiles": [
+    "backend/src/main/java/com/codearena/controller/ProductController.java",
+    "frontend/src/app/services/product.service.ts"
+  ],
+  "problemStatement": {
+    "scenario": "The storefront Angular application needs a strongly typed service layer to browse paginated products by category and submit new product listings to the existing Spring Boot ProductController.",
+    "objective": "Inspect ProductController.java and implement getProducts() and createProduct() in frontend/src/app/services/product.service.ts using Angular HttpClient and HttpParams.",
+    "methodOrApiContract": "// Backend REST Contract (ProductController.java)\nGET  /api/v1/products?category={category}&page={page}&size={size} -> ProductDTO[]\nPOST /api/v1/products  Body: ProductRequest -> ProductDTO\n\n// Angular Service Methods (product.service.ts)\ngetProducts(category: string, page: number, size: number): Observable<Product[]>\ncreateProduct(product: Product): Observable<Product>",
+    "requirements": [
+      {
+        "rule": "Paginated GET with HttpParams",
+        "detail": "Implement getProducts(category: string, page: number, size: number): Observable<Product[]> using immutable HttpParams (.set(\"category\", category).set(\"page\", page.toString()).set(\"size\", size.toString())) with this.http.get<Product[]>(this.apiUrl, { params })."
+      },
+      {
+        "rule": "Typed POST Creation",
+        "detail": "Implement createProduct(product: Product): Observable<Product> calling this.http.post<Product>(this.apiUrl, product)."
+      },
+      {
+        "rule": "Strict TypeScript & RxJS Contracts",
+        "detail": "Preserve @Injectable({ providedIn: \"root\" }), constructor(private http: HttpClient), and return typed Observable<Product[]> and Observable<Product>."
+      }
+    ],
+    "examples": [
+      {
+        "label": "Fetch Page 0",
+        "input": "productService.getProducts(\"Electronics\", 0, 10)",
+        "output": "GET http://localhost:8080/api/v1/products?category=Electronics&page=0&size=10"
+      },
+      {
+        "label": "Create Item",
+        "input": "productService.createProduct({ name: \"Laptop\", price: 1299, category: \"Electronics\" })",
+        "output": "POST http://localhost:8080/api/v1/products with JSON body"
+      }
+    ],
+    "architectureNotes": "Remember that Angular HttpParams is immutable — chain .set() calls (e.g., new HttpParams().set(...).set(...)) rather than ignoring return values.",
+    "verificationCriteria": [
+      "Contract Check 1: getProducts() constructs HttpParams for category, page, and size and calls this.http.get<Product[]>",
+      "Contract Check 2: createProduct() sends product payload via this.http.post<Product>(this.apiUrl, product)",
+      "Contract Check 3: Proper RxJS Observable return types and backend route alignment (/api/v1/products)"
+    ]
+  }
+}

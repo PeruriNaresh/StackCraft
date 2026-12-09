@@ -1,0 +1,41 @@
+{
+  "templateId": "debugging-template",
+  "templateVersion": "2.0.0",
+  "name": "Enterprise Debugging Challenge Template",
+  "type": "DEBUGGING_TROUBLESHOOTING",
+  "level": 3,
+  "runtime": "Spring Boot 3.5 + Angular 19 Full-Stack",
+  "runtimeConfig": {
+    "baseImage": "stackcraft/fullstack-debug-jdk21-ng19:3.5.0",
+    "ephemeral": true,
+    "cpuQuota": "1.5",
+    "memoryLimitMb": 1536,
+    "pidsLimit": 128,
+    "networkMode": "none",
+    "timeoutSeconds": 90
+  },
+  "evaluationStrategy": "RUNTIME_HEALTH_AND_DIAGNOSTICS",
+  "description": "Log-driven troubleshooting challenges covering CORS misconfiguration, BeanCreationException, circular dependencies, @PathVariable vs @RequestParam routing defects, and disabled form NPEs.",
+  "editableFiles": [
+    "backend/src/main/resources/application.yml",
+    "frontend/src/app/components/booking.component.ts",
+    "frontend/src/app/services/user-profile.service.ts",
+    "backend/src/main/java/com/codearena/controller/UserProfileController.java",
+    "frontend/src/app/components/account-form.component.ts",
+    "backend/src/main/java/com/codearena/service/AccountService.java"
+  ],
+  "readOnlyFiles": [
+    "backend/pom.xml",
+    "backend/src/main/java/com/codearena/EnterpriseApplication.java",
+    "frontend/package.json",
+    "frontend/angular.json",
+    "hidden-tests/"
+  ],
+  "datasetConfig": {
+    "seedMode": "DEFECT_INJECTION_MATRIX",
+    "fixturePath": "datasets/defect-vectors.json"
+  },
+  "variantParameters": {
+    "defectFamilies": ["CORS_ORIGIN_BLOCK", "PATH_VS_QUERY_MISMATCH", "DISABLED_FORM_NPE", "CIRCULAR_BEAN_DI", "JPA_MAPPING_ERROR"]
+  }
+}

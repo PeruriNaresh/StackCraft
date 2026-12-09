@@ -1,0 +1,54 @@
+{
+  "id": "L3-Q3",
+  "code": "BUG-DISABLED-FORM-NPE",
+  "level": 3,
+  "questionSlot": "question3",
+  "workspaceKey": "level3/question3",
+  "title": "Disabled Form Field Null Bug & Backend NPE",
+  "category": "FULLSTACK_BUG_FIXING",
+  "technology": "Spring Boot 3.3 & Angular 18",
+  "difficulty": "MEDIUM",
+  "basePoints": 1000,
+  "description": "Fix BOTH the Angular form payload extraction in account-form.component.ts AND the backend null-safety bug in AccountService.java.",
+  "editableFiles": [
+    "frontend/src/app/components/account-form.component.ts",
+    "backend/src/main/java/com/codearena/service/AccountService.java"
+  ],
+  "problemStatement": {
+    "scenario": "Account creation intermittently crashes in production with a NullPointerException in AccountService.createAccount(). Investigation reveals that the Angular form locks the accountType dropdown (disabled control), causing the field to disappear from the HTTP JSON payload.",
+    "objective": "Fix BOTH the Angular form payload extraction in account-form.component.ts AND the backend null-safety bug in AccountService.java.",
+    "methodOrApiContract": "// 1. Frontend (account-form.component.ts)\nthis.accountForm.value -> omits disabled controls! Use this.accountForm.getRawValue()\n\n// 2. Backend (AccountService.java)\npublic Account createAccount(AccountDTO dto) -> must safely handle null dto.getAccountType()",
+    "requirements": [
+      {
+        "rule": "Extract Disabled Controls with getRawValue()",
+        "detail": "In frontend/src/app/components/account-form.component.ts, change this.accountForm.value to this.accountForm.getRawValue() so disabled fields like accountType are serialized in the request."
+      },
+      {
+        "rule": "Defensive Null Guard on Backend",
+        "detail": "In backend/src/main/java/com/codearena/service/AccountService.java, check whether dto.getAccountType() is null (defaulting safely to e.g. \"STANDARD\" or throwing IllegalArgumentException) before invoking .toUpperCase()."
+      },
+      {
+        "rule": "Prevent Unhandled NullPointerException",
+        "detail": "Ensure createAccount(dto) never crashes with NPE even if an external API client omits accountType."
+      }
+    ],
+    "examples": [
+      {
+        "label": "Frontend Raw Value",
+        "input": "accountForm (accountType disabled=\"PREMIUM\")",
+        "output": "getRawValue() -> { name: \"Acme\", accountType: \"PREMIUM\" }"
+      },
+      {
+        "label": "Null Backend Payload",
+        "input": "createAccount(new AccountDTO(\"Acme\", null))",
+        "output": "Safely defaults to \"STANDARD\" (or validates) with zero NPE"
+      }
+    ],
+    "architectureNotes": "Never rely solely on frontend fixes for backend safety. Defense-in-depth requires fixing Angular getRawValue() AND adding null-safe guards in Java.",
+    "verificationCriteria": [
+      "Diagnostic Check 1: account-form.component.ts uses accountForm.getRawValue()",
+      "Diagnostic Check 2: AccountService.java guards dto.getAccountType() against null before .toUpperCase()",
+      "Diagnostic Check 3: Spring Boot compiles cleanly and handles missing accountType without NPE"
+    ]
+  }
+}

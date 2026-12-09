@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StackCraft - Enterprise Full-Stack Assessment Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261124_v16">
+  <link rel="stylesheet" href="css/assessment-theme.css?v=20261124_v16">
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+</head>
+
+<body>
+
+  <!-- ====================================================================== -->
+  <!-- DEDICATED ROLE-BASED LOGIN SCREEN                                      -->
+  <!-- ====================================================================== -->
+  <div id="viewLoginScreen" class="login-screen-wrapper">
+    <div class="login-card unstop-card" style="width: 520px; max-width: 95vw;">
+      <div class="login-header">
+        <div class="unstop-logo-badge" style="margin: 0 auto 10px auto; display: inline-flex;">STACKCRAFT</div>
+        <h1 class="login-title">StackCraft Enterprise</h1>
+        <p class="login-subtitle">Institutional Skill Gap Assessment & Engineering Benchmark Platform</p>
+      </div>
+
+      <!-- TECHNOLOGIES TO MASTER DETAILING -->
+      <div class="login-detailing-box">
+        <div class="detailing-header-label">TECHNOLOGIES TO MASTER</div>
+        <div class="detailing-badges">
+          <span class="unstop-badge blue">Enterprise Service Classes</span>
+          <span class="unstop-badge green">Reactive API Clients</span>
+          <span class="unstop-badge purple">Defect Diagnostics & Bug Fixing</span>
+          <span class="unstop-badge amber">Distributed Features</span>
+        </div>
+        <p class="detailing-subtext">Progressive technical assessments evaluating candidate engineering capability
+          across simulated production codebases.</p>
+      </div>
+
+      <!-- AUTH TABS: SIGN IN vs CANDIDATE REGISTRATION -->
+      <div class="auth-toggle-tabs">
+        <button type="button" id="tabBtn_login" class="auth-toggle-btn active" onclick="switchAuthTab('login')">
+          Sign In
+        </button>
+        <button type="button" id="tabBtn_register" class="auth-toggle-btn" onclick="switchAuthTab('register')">
+          Register as Student
+        </button>
+      </div>
+
+      <div class="login-body">
+        <div id="loginErrorBanner" class="alert-banner error" style="display: none;"></div>
+
+        <!-- TAB 1: SIGN IN FORM -->
+        <div id="authContainer_login">
+          <form onsubmit="handleLoginSubmit(event); return false;" class="login-form">
+            <div class="form-group">
+              <label class="form-label" for="loginEmail">Institutional Email</label>
+              <input type="email" id="loginEmail" class="form-input"
+                placeholder="name@institution.edu (e.g. alex.mercer@institution.edu)" required value="">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="loginPassword">Access Password</label>
+              <div class="password-input-wrapper">
+                <input type="password" id="loginPassword" class="form-input password-input-field"
+                  placeholder="Enter your access password" required value="">
+                <button type="button" class="toggle-password-btn"
+                  onclick="togglePasswordVisibility('loginPassword', 'eye_loginPassword')" title="Show password"
+                  aria-label="Toggle password visibility">
+                  <span id="eye_loginPassword" class="eye-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  </span>
+                </button>
+              </div>
+            </div>
+            <button type="submit" id="btnLoginSubmit" class="btn-unstop-primary login-btn">Sign In to Platform</button>
+          </form>
+        </div>
+
+        <!-- TAB 2: CANDIDATE REGISTRATION FORM -->
+        <div id="authContainer_register" style="display: none;">
+          <form onsubmit="handleStudentRegister(event); return false;" class="login-form">
+            <div class="form-group">
+              <label class="form-label" for="regFullName">Candidate Full Name</label>
+              <input type="text" id="regFullName" class="form-input" placeholder="e.g. Jordan Lee (Full Legal Name)"
+                required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regEmail">Institutional Email Address</label>
+              <input type="email" id="regEmail" class="form-input"
+                placeholder="name@university.edu (e.g. jordan.lee@university.edu)" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regPassword">Create Access Password</label>
+              <div class="password-input-wrapper">
+                <input type="password" id="regPassword" class="form-input password-input-field"
+                  placeholder="Create password (min. 6 characters)" required>
+                <button type="button" class="toggle-password-btn"
+                  onclick="togglePasswordVisibility('regPassword', 'eye_regPassword')" title="Show password"
+                  aria-label="Toggle password visibility">
+                  <span id="eye_regPassword" class="eye-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  </span>
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regConfirmPassword">Confirm Access Password</label>
+              <div class="password-input-wrapper">
+                <input type="password" id="regConfirmPassword" class="form-input password-input-field"
+                  placeholder="Re-enter your password to confirm" required>
+                <button type="button" class="toggle-password-btn"
+                  onclick="togglePasswordVisibility('regConfirmPassword', 'eye_regConfirmPassword')"
+                  title="Show password" aria-label="Toggle password visibility">
+                  <span id="eye_regConfirmPassword" class="eye-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  </span>
+                </button>
+              </div>
+            </div>
+            <div
+              style="background: var(--bg-surface-secondary); padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); font-size: 11px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.4;">
+              ℹ️ <strong>Instructor Verification Gate:</strong> Newly registered student accounts require verification
+              and approval from an instructor before access to the portal is granted.
+            </div>
+            <button type="submit" id="btnSubmitRegistration" class="btn-unstop-primary login-btn">Submit Registration
+              for Approval</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="db-status-footer"
+        style="display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; font-size: 11px; color: var(--text-muted); border-top: 1px solid var(--border-color);">
+        <span>StackCraft Assessment Platform</span>
+        <span style="color: var(--accent-green); font-weight: 600;">● System Operational</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- TOP AUTHENTICATED APPLICATION HEADER (UNIFIED FOR ALL ROLES)           -->
+  <!-- ====================================================================== -->
+  <header id="appHeader" class="app-header" style="display: none;">
+    <div class="brand-section">
+      <div class="unstop-logo-badge">STACKCRAFT</div>
+      <div class="brand-title">Skill Assessment Platform</div>
+
+      <!-- RETURN TO DASHBOARD BUTTON (Visible in candidate exam arena) -->
+      <button id="btnReturnDashboard" class="action-btn btn-unstop-secondary header-exit-btn" style="display: none;"
+        onclick="returnToStudentDashboard()" title="Return to Student Dashboard">
+        <span>← Back</span>
+      </button>
+    </div>
+
+    <!-- CANDIDATE LEVEL TABS: 4 DEDICATED LEVELS (Visible in candidate exam arena) -->
+    <nav id="candidateLevelNav" class="level-nav" style="display: none;">
+      <button id="lvlBtn1" class="level-btn active" onclick="loadExamLevel(1)">
+        <span class="lvl-num">1</span>
+        <span class="lvl-title">Service Class</span>
+      </button>
+      <button id="lvlBtn2" class="level-btn locked" onclick="loadExamLevel(2)">
+        <span class="lvl-num">2</span>
+        <span class="lvl-title">API Client</span>
+      </button>
+      <button id="lvlBtn3" class="level-btn locked" onclick="loadExamLevel(3)">
+        <span class="lvl-num">3</span>
+        <span class="lvl-title">Bug Fix</span>
+      </button>
+      <button id="lvlBtn4" class="level-btn locked" onclick="loadExamLevel(4)">
+        <span class="lvl-num">4</span>
+        <span class="lvl-title">Full Feature</span>
+      </button>
+    </nav>
+
+    <!-- LEETCODE-STYLE PRACTICE MODE NAVIGATION BAR (Visible ONLY in Practice Mode) -->
+    <nav id="practiceHeaderNav" class="practice-nav-bar" style="display: none;">
+      <span class="practice-mode-pill">⚡ PRACTICE MODE</span>
+      <button type="button" id="btnPracticeProblemList" class="practice-nav-btn primary"
+        onclick="openPracticeLevelPicker(state.practiceLevel || 1)" title="Browse & switch practice questions">
+        <span>☰ Questions</span>
+      </button>
+      <button type="button" class="practice-nav-btn" onclick="practiceStepQuestion(-1)" title="Previous question">
+        <span>← Prev</span>
+      </button>
+      <button type="button" class="practice-nav-btn" onclick="practiceStepQuestion(1)" title="Skip to next question">
+        <span>Skip →</span>
+      </button>
+      <button type="button" class="practice-nav-btn" onclick="retryCurrentPracticeQuestion()"
+        title="Reset question to starter code and retry">
+        <span>↺ Retry</span>
+      </button>
+    </nav>
+
+    <!-- RIGHT: ARENA METRICS + UNIFIED USER ACCOUNT & CONTROLS -->
+    <div class="metrics-section">
+      <!-- EXAM ARENA METRICS (Minimal: Timer, optional compact hint penalty, Hints) -->
+      <div id="candidateMetrics" class="candidate-metrics" style="display: none;">
+        <div id="hintPenaltyPill" class="metric-pill penalty" style="display: none;" title="Hint penalty applied">
+          <span id="penaltyDisplay">-0</span>
+        </div>
+        <div class="metric-pill timer" title="Remaining assessment time"><span id="timerDisplay">45:00</span></div>
+        <button class="header-btn hint-btn" onclick="openHintModal()" title="View hints"><span>Hints</span></button>
+      </div>
+
+      <!-- SLEEK UNIFIED USER ACCOUNT CHIP -->
+      <div class="user-account-chip">
+        <span id="userAvatarPill" class="user-avatar-badge">👨‍🎓</span>
+        <div class="user-meta">
+          <span id="userNamePill" class="user-name">Alex Mercer</span>
+          <span id="userRoleBadge" class="user-role-badge">STUDENT</span>
+        </div>
+      </div>
+
+      <!-- THEME TOGGLE BUTTON -->
+      <button id="themeToggleBtn" class="header-btn theme-toggle-btn" onclick="toggleTheme()"
+        title="Switch Light/Dark Theme">
+        <span id="themeToggleIcon">☀️</span>
+        <span id="themeToggleText">Light</span>
+      </button>
+
+      <!-- LOGOUT BUTTON -->
+      <button id="btnHeaderLogout" class="header-btn logout-btn" onclick="handleLogout()" title="Log out">
+        <span>Sign Out</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ====================================================================== -->
+  <!-- VIEW: STUDENT ASSESSMENT DASHBOARD                                     -->
+  <!-- ====================================================================== -->
+  <main id="viewStudentDashboard" class="student-dashboard-wrapper" style="display: none;">
+
+    <!-- SUB-NAVIGATION TABS (SUBMERGED MENUS) -->
+    <div class="sub-nav-wrapper">
+      <div class="sub-nav-tabs">
+        <button id="sTabBtn_exam" class="sub-nav-btn active" onclick="switchStudentTab('exam')">
+          <span>Certification Exam</span>
+        </button>
+        <button id="sTabBtn_history" class="sub-nav-btn" onclick="switchStudentTab('history')">
+          <span>Attempt History</span>
+        </button>
+        <button id="sTabBtn_badges" class="sub-nav-btn" onclick="switchStudentTab('badges')">
+          <span>Target Milestones & Achievements</span>
+        </button>
+      </div>
+      <button class="action-btn btn-unstop-secondary" onclick="loadStudentDashboard()">
+        <span>Refresh</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: CERTIFICATION EXAM & LEVEL ROADMAP -->
+    <div id="sTabContent_exam" class="sub-tab-content">
+      <!-- HERO ASSESSMENT LAUNCH BOARD (UNSTOP STYLE) -->
+      <div class="dashboard-hero-card unstop-hero-card">
+        <div class="hero-info">
+          <div class="unstop-pill-badge" id="heroTrackBadge">ROLE-READINESS ASSESSMENT</div>
+          <h2 id="heroTrackTitle">Engineering Capability Benchmark</h2>
+          <p id="heroTrackDesc">
+            Evaluate candidate competency across 4 progressive challenges:
+            Service Architecture, API Client Integration, Defect Diagnostics, and End-to-End Feature Development.
+          </p>
+        </div>
+        <div class="hero-actions" style="display: flex; gap: 10px; align-items: center;">
+          <button id="btnResumeAssessment" class="btn-unstop-secondary" style="display: none;"
+            onclick="resumeActiveExamSession()">
+            <span>↻ Resume Active Session</span>
+          </button>
+          <button class="btn-unstop-primary launch-assessment-btn" onclick="openAssessmentBriefingModal()">
+            <span>Enter Assessment</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 LEVEL PROGRESSION & INTERACTIVE PRACTICE CARDS (UNSTOP GRID) -->
+      <div class="level-card-grid">
+        <div class="unstop-card level-overview-card interactive-practice-card" onclick="openPracticeLevelPicker(1)">
+          <div class="card-top-row">
+            <span class="unstop-badge blue">LEVEL 1</span>
+            <span class="points-pill" id="practiceCountBadge_1">4 Questions</span>
+          </div>
+          <h4 class="lvl-card-title">Service Implementation</h4>
+          <p class="lvl-card-desc">Write enterprise service logic with input validation, business rules, and error
+            handling.</p>
+          <div class="lvl-card-footer">
+            <span class="card-meta-tag">Basic Service</span>
+            <span class="card-meta-tag">Practice Ready</span>
+          </div>
+          <div class="level-hover-prompt">
+            <div class="hover-prompt-question">Want to try Level 1?</div>
+            <div class="hover-prompt-sub">Pick any question, skip or retry freely — no timer or score lock.</div>
+            <button type="button" class="hover-prompt-cta blue"
+              onclick="event.stopPropagation(); openPracticeLevelPicker(1)">Yes, Try Questions →</button>
+          </div>
+        </div>
+
+        <div class="unstop-card level-overview-card interactive-practice-card" onclick="openPracticeLevelPicker(2)">
+          <div class="card-top-row">
+            <span class="unstop-badge green">LEVEL 2</span>
+            <span class="points-pill" id="practiceCountBadge_2">4 Questions</span>
+          </div>
+          <h4 class="lvl-card-title">Frontend API Client</h4>
+          <p class="lvl-card-desc">Build reactive client services consuming REST APIs with asynchronous stream
+            observables.</p>
+          <div class="lvl-card-footer">
+            <span class="card-meta-tag">API Integration</span>
+            <span class="card-meta-tag">Practice Ready</span>
+          </div>
+          <div class="level-hover-prompt">
+            <div class="hover-prompt-question">Want to try Level 2?</div>
+            <div class="hover-prompt-sub">Choose any Angular API integration problem and run live checks.</div>
+            <button type="button" class="hover-prompt-cta green"
+              onclick="event.stopPropagation(); openPracticeLevelPicker(2)">Yes, Try Questions →</button>
+          </div>
+        </div>
+
+        <div class="unstop-card level-overview-card interactive-practice-card" onclick="openPracticeLevelPicker(3)">
+          <div class="card-top-row">
+            <span class="unstop-badge purple">LEVEL 3</span>
+            <span class="points-pill" id="practiceCountBadge_3">4 Questions</span>
+          </div>
+          <h4 class="lvl-card-title">Full-Stack Bug Fix</h4>
+          <p class="lvl-card-desc">Diagnose and fix live defect vectors across client requests, CORS policies, and
+            server routes.</p>
+          <div class="lvl-card-footer">
+            <span class="card-meta-tag">Diagnostics</span>
+            <span class="card-meta-tag">Practice Ready</span>
+          </div>
+          <div class="level-hover-prompt">
+            <div class="hover-prompt-question">Want to try Level 3?</div>
+            <div class="hover-prompt-sub">Debug real Spring Boot startup failures, CORS &amp; routing issues.</div>
+            <button type="button" class="hover-prompt-cta purple"
+              onclick="event.stopPropagation(); openPracticeLevelPicker(3)">Yes, Try Questions →</button>
+          </div>
+        </div>
+
+        <div class="unstop-card level-overview-card interactive-practice-card" onclick="openPracticeLevelPicker(4)">
+          <div class="card-top-row">
+            <span class="unstop-badge amber">LEVEL 4</span>
+            <span class="points-pill" id="practiceCountBadge_4">4 Questions</span>
+          </div>
+          <h4 class="lvl-card-title">End-to-End Feature</h4>
+          <p class="lvl-card-desc">Develop a complete interactive full-stack feature connecting server endpoints with
+            client components.</p>
+          <div class="lvl-card-footer">
+            <span class="card-meta-tag">Full Feature</span>
+            <span class="card-meta-tag">Practice Ready</span>
+          </div>
+          <div class="level-hover-prompt">
+            <div class="hover-prompt-question">Want to try Level 4?</div>
+            <div class="hover-prompt-sub">Practice multi-tier JPA, Event, REST &amp; Angular features freely.</div>
+            <button type="button" class="hover-prompt-cta amber"
+              onclick="event.stopPropagation(); openPracticeLevelPicker(4)">Yes, Try Questions →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: ATTEMPT HISTORY & SCORES -->
+    <div id="sTabContent_history" class="sub-tab-content" style="display: none;">
+      <!-- STUDENT STATS ROW (UNSTOP STAT BOARDS) -->
+      <div class="kpi-grid">
+        <div class="unstop-card kpi-card">
+          <span class="kpi-label">TOTAL SCORE</span>
+          <span class="kpi-value" style="color: var(--accent-amber);" id="dashTotalScore">0</span>
+          <span class="kpi-sub">Cumulative Points</span>
+        </div>
+        <div class="unstop-card kpi-card">
+          <span class="kpi-label">EXPERIENCE</span>
+          <span class="kpi-value" style="color: var(--accent-purple);" id="dashTotalXp">0 XP</span>
+          <span class="kpi-sub">Skill Mastery XP</span>
+        </div>
+        <div class="unstop-card kpi-card">
+          <span class="kpi-label">COMPLETED ASSESSMENTS</span>
+          <span class="kpi-value" style="color: var(--accent-green);" id="dashCompletedCount">0</span>
+          <span class="kpi-sub">Verified Submissions</span>
+        </div>
+        <div class="unstop-card kpi-card">
+          <span class="kpi-label">AVERAGE ACCURACY</span>
+          <span class="kpi-value" style="color: var(--accent-blue);" id="dashAverageAccuracy">0%</span>
+          <span class="kpi-sub" id="dashAverageSub">Benchmark Score Rate</span>
+        </div>
+      </div>
+
+      <!-- PREVIOUS ASSESSMENT HISTORY -->
+      <div class="unstop-card content-card">
+        <div class="card-header-row">
+          <div>
+            <h3 class="card-section-title">Assessment History</h3>
+            <p class="card-section-sub">Verified test attempts and institutional benchmark records</p>
+          </div>
+          <span class="verified-tag">● PostgreSQL Verified</span>
+        </div>
+        <div class="table-container">
+          <table class="enterprise-table">
+            <thead>
+              <tr>
+                <th>Session ID</th>
+                <th>Track Name</th>
+                <th>Date</th>
+                <th>Levels Cleared</th>
+                <th>Score Earned</th>
+                <th>Status</th>
+                <th>Hints Used</th>
+              </tr>
+            </thead>
+            <tbody id="dashAssessmentHistoryTable"></tbody>
+          </table>
+        </div>
+        <div id="dashAssessmentHistoryPagination" class="pagination-footer-wrapper"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: TARGET MILESTONES & ACHIEVEMENTS -->
+    <div id="sTabContent_badges" class="sub-tab-content" style="display: none;">
+      <div class="unstop-card content-card">
+        <div class="card-header-row">
+          <div>
+            <h3 class="card-section-title">Target Milestones & Achievements</h3>
+            <p class="card-section-sub">Verified engineering capability milestones dynamically tracked against your
+              technical performance</p>
+          </div>
+          <span class="unstop-badge green">Performance Verified</span>
+        </div>
+        <div id="dashBadgesGrid" class="achievements-milestone-grid" style="margin-top: 14px;"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ====================================================================== -->
+  <!-- VIEW: ACTIVE CANDIDATE ASSESSMENT ARENA (IDE + LIVE PREVIEW)          -->
+  <!-- ====================================================================== -->
+  <div id="viewRoleCandidate" class="exam-arena-wrapper" style="display: none;">
+
+    <!-- MAIN RESIZABLE SPLIT WORKSPACE -->
+    <main id="ideWorkspace" class="workspace-container resizable-ide-layout">
+
+      <!-- LEFT IDE PANE (RESIZABLE) -->
+      <section id="leftIdePane" class="ide-pane" style="flex: 0 0 56%;">
+        <div class="ide-header-bar">
+          <div class="file-tabs-nav-wrapper">
+            <button id="btnToggleExplorer" class="tab-scroll-btn" onclick="toggleProjectExplorer()"
+              title="Toggle File Explorer">☰</button>
+            <button id="btnScrollTabsLeft" class="tab-scroll-btn" onclick="scrollFileTabs(-1)"
+              title="Scroll tabs left">&lt;</button>
+            <div id="fileTabs" class="file-tabs"></div>
+            <button id="btnScrollTabsRight" class="tab-scroll-btn" onclick="scrollFileTabs(1)"
+              title="Scroll tabs right">&gt;</button>
+          </div>
+          <div class="editor-actions">
+            <button id="btnResetActiveFile" class="action-btn btn-ide-ghost" onclick="resetActiveFile()"
+              title="Reset active file to starter state"><span>Reset</span></button>
+            <button id="btnSaveActiveFile" class="action-btn btn-ide-ghost" onclick="saveActiveFile()"
+              title="Save edits (Ctrl+S)"><span>Save</span></button>
+            <select id="runTargetSelect" class="run-target-select" style="display: none;"
+              title="Choose which application(s) to run">
+              <option value="BOTH" selected>Run: Both</option>
+              <option value="BACKEND">Backend Only</option>
+              <option value="FRONTEND">Angular Only</option>
+            </select>
+            <button id="mainTestBtn" class="action-btn btn-ide-run" onclick="runApplicationRuntime()"
+              title="Compile & boot application (Ctrl+Enter)">
+              <span>▶ Run</span>
+            </button>
+            <button id="mainPracticeTestBtn" class="action-btn btn-ide-submit" style="display: none;"
+              onclick="runTestProbes()" title="Run automated testcases (Pass / Fail)">
+              <span>Run Tests</span>
+            </button>
+            <button id="mainSubmitBtn" class="action-btn btn-ide-submit" onclick="openSectionSubmitModal()"
+              title="Submit level for evaluation">
+              <span>Submit</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="ide-main-split">
+          <!-- PROJECT EXPLORER TREE SIDEBAR -->
+          <aside id="projectExplorerSidebar" class="project-explorer-sidebar">
+            <div class="explorer-header">
+              <span>FILES</span>
+            </div>
+            <div class="explorer-toolbar">
+              <input id="explorerFilterInput" type="text" class="explorer-search-input" placeholder="Filter..."
+                oninput="renderProjectExplorer()">
+              <button id="btnEditableOnlyFilter" type="button" class="explorer-filter-btn"
+                onclick="toggleEditableOnlyFilter()" title="Show editable files only">Editable</button>
+            </div>
+            <div id="projectExplorerTree" class="explorer-tree"></div>
+          </aside>
+
+          <!-- DRAGGABLE EXPLORER RESIZER -->
+          <div id="explorerResizer" class="pane-resizer vertical-sub-resizer" title="Drag to resize File Explorer">
+          </div>
+
+          <!-- MONACO CODE EDITOR COLUMN -->
+          <div class="editor-workspace-col">
+            <div id="editorBreadcrumbBar" class="editor-breadcrumb-bar">
+              <div class="breadcrumb-path-group">
+                <span id="editorActiveFilePath" class="breadcrumb-file">Loading...</span>
+              </div>
+              <div class="breadcrumb-meta-group">
+                <span id="autosaveStatusBadge" class="autosave-dot-minimal" title="Autosave status">● Saved</span>
+                <button type="button" class="editor-mini-btn" onclick="adjustEditorFontSize(-1)"
+                  title="Smaller font">A-</button>
+                <button type="button" class="editor-mini-btn" onclick="adjustEditorFontSize(1)"
+                  title="Larger font">A+</button>
+                <button type="button" id="btnWordWrapToggle" class="editor-mini-btn" onclick="toggleEditorWordWrap()"
+                  title="Toggle word wrap">Wrap</button>
+                <span id="editorModeBadge" class="editor-mode-pill editable">Editable</span>
+                <span id="editorLangBadge" class="editor-lang-pill">JAVA</span>
+                <span id="editorCursorPos" class="editor-cursor-pill">Ln 1, Col 1</span>
+              </div>
+            </div>
+            <div id="fileReadOnlyBanner" class="readonly-banner" style="display: none;">
+              <span>🔒 <strong>Read-Only Context File (from assessment-management):</strong> Inspect freely to
+                understand application wiring. Switch to a permitted file (✏️) to implement changes.</span>
+            </div>
+            <div class="editor-body monaco-host-body">
+              <div id="monacoEditorContainer" class="monaco-editor-container"></div>
+              <div id="fallbackEditorWrap" class="fallback-editor-wrap" style="display: none;">
+                <div id="lineNumbers" class="line-numbers">1</div>
+                <textarea id="codeEditor" class="code-area" spellcheck="false"
+                  placeholder="Loading challenge code..."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DRAGGABLE MAIN SPLIT RESIZER -->
+      <div id="mainSplitResizer" class="pane-resizer main-split-resizer"
+        title="Drag to resize Editor and Diagnostics panes"></div>
+
+      <!-- RIGHT PREVIEW & DIAGNOSTICS PANE (RESIZABLE) -->
+      <section id="rightPreviewPane" class="preview-pane" style="flex: 1 1 44%;">
+
+        <!-- ARCHITECTURE PIPELINE TRACKER -->
+        <div class="pipeline-bar">
+          <div class="pipeline-node" id="pipeAngularUi">
+            <span class="p-dot"></span>
+            <span class="p-name">Client View</span>
+          </div>
+          <div class="pipeline-arrow">➔</div>
+          <div class="pipeline-node" id="pipeAngularSvc">
+            <span class="p-dot"></span>
+            <span class="p-name">API Client</span>
+          </div>
+          <div class="pipeline-arrow">➔</div>
+          <div class="pipeline-node" id="pipeSpringCtrl">
+            <span class="p-dot"></span>
+            <span class="p-name">Controller</span>
+          </div>
+          <div class="pipeline-arrow">➔</div>
+          <div class="pipeline-node" id="pipeSpringSvc">
+            <span class="p-dot"></span>
+            <span class="p-name">Service</span>
+          </div>
+        </div>
+
+        <!-- PREVIEW TABS WITH HORIZONTAL SCROLL ARROWS + SCROLLBAR (CLEAN MINIMAL LABELS) -->
+        <div class="preview-tabs-bar">
+          <button type="button" class="tab-scroll-btn" onclick="scrollPreviewTabs(-1)"
+            title="Scroll tabs left">&lt;</button>
+          <div id="previewTabsScroller" class="preview-tabs">
+            <button id="tabBtn_spec" class="p-tab active" onclick="switchTab('spec')"><span>Problem</span></button>
+            <button id="tabBtn_logs" class="p-tab" onclick="switchTab('logs')"><span>App Logs</span></button>
+            <button id="tabBtn_preview" class="p-tab" onclick="switchTab('preview')"><span>API Client</span></button>
+            <button id="tabBtn_tests" class="p-tab" onclick="switchTab('tests')"><span>Testcases</span></button>
+          </div>
+          <button type="button" class="tab-scroll-btn" onclick="scrollPreviewTabs(1)"
+            title="Scroll tabs right">&gt;</button>
+        </div>
+
+        <div class="preview-content">
+          <!-- TAB 1: CLEAN LEETCODE-STYLE PROBLEM STATEMENT -->
+          <div id="view_spec" class="preview-tab-pane"
+            style="display: flex; flex-direction: column; height: 100%; overflow: hidden;">
+            <div class="challenge-instructions-card minimal-spec-surface">
+              <div class="challenge-instructions-header minimal-spec-header">
+                <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+                  <span id="challengeLevelBadge" class="minimal-level-tag">Level 1</span>
+                  <h4 class="challenge-instructions-title" id="challengeInstructionsTitle">Challenge Requirements</h4>
+                </div>
+              </div>
+              <div id="instructionsContainer" class="challenge-instructions-body"></div>
+            </div>
+          </div>
+
+          <!-- TAB 2: DEDICATED SPLIT BLOCKS FOR SPRING BOOT BACKEND & ANGULAR FRONTEND LOGS (FREE-FORM RESIZABLE) -->
+          <div id="view_logs" class="preview-tab-pane"
+            style="display: none; flex-direction: column; height: 100%; overflow: hidden;">
+            <div class="subsection-layout-bar minimal-sub-bar">
+              <span class="subsection-bar-label">Logs Layout</span>
+              <div style="display: flex; align-items: center; gap: 5px;">
+                <button type="button" id="btnLogsDirToggle" class="api-subtab-btn" onclick="toggleLogsSplitDirection()"
+                  title="Switch between Stacked and Side-by-Side">⬌ Side-by-Side</button>
+                <button type="button" class="api-subtab-btn" onclick="resetLogsBlockSizes()"
+                  title="Reset block dimensions">Reset</button>
+              </div>
+            </div>
+            <div id="dualLogsStack" class="dual-logs-stack" data-dir="vertical">
+              <!-- BLOCK 1: SPRING BOOT BACKEND RUNTIME -->
+              <div id="backendLogsBlock" class="logs-shell-card log-block-pane freeform-resizable-block">
+                <div class="logs-header-bar">
+                  <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+                    <span class="sim-dot green"></span>
+                    <span class="log-block-title">Spring Boot Backend</span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">
+                    <button type="button" class="logs-action-btn" onclick="toggleLogBlockMaximize('backend')"
+                      title="Maximize / Restore">⤢</button>
+                    <button type="button" class="logs-action-btn" onclick="copyApplicationLogs('backend')"
+                      title="Copy logs">Copy</button>
+                    <button type="button" class="logs-action-btn" onclick="clearApplicationLogs('backend')"
+                      title="Clear logs">Clear</button>
+                    <span id="runtimeStatusBadge" class="unstop-badge green" style="font-size: 10px;">IDLE</span>
+                  </div>
+                </div>
+                <div class="logs-sub-bar">
+                  <span id="buildOutputSummary" style="color: var(--accent-green);">Ready</span>
+                  <span id="ephemeralRuntimeMeta" style="color: var(--text-muted); margin-left: auto;">Ephemeral
+                    Tomcat</span>
+                </div>
+                <div id="applicationLogsOutput" class="logs-stream-pre">[SPRING BOOT] Ready. Click "▶ Run" (Ctrl+Enter)
+                  to compile and boot your backend application.</div>
+              </div>
+
+              <!-- DRAGGABLE SPLITTER BETWEEN BACKEND & ANGULAR LOG BLOCKS -->
+              <div id="logsSplitResizer" class="subsection-resizer" style="display: none;"
+                title="Drag to adjust Backend vs Angular log block size"></div>
+
+              <!-- BLOCK 2: ANGULAR FRONTEND RUNTIME (AUTOMATICALLY SHOWN WHEN ANGULAR FILES EXIST) -->
+              <div id="angularLogsBlock"
+                class="logs-shell-card log-block-pane angular-log-block freeform-resizable-block"
+                style="display: none;">
+                <div class="logs-header-bar">
+                  <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+                    <span class="sim-dot pink"></span>
+                    <span class="log-block-title angular">Angular Frontend</span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">
+                    <button type="button" class="logs-action-btn" onclick="toggleLogBlockMaximize('angular')"
+                      title="Maximize / Restore">⤢</button>
+                    <button type="button" class="logs-action-btn"
+                      onclick="switchTab('preview'); switchApiPreviewView('browser');"
+                      title="Open Live Browser Preview">Preview</button>
+                    <button type="button" class="logs-action-btn" onclick="copyApplicationLogs('angular')"
+                      title="Copy Angular logs">Copy</button>
+                    <button type="button" class="logs-action-btn" onclick="clearApplicationLogs('angular')"
+                      title="Clear Angular logs">Clear</button>
+                    <span id="angularStatusBadge" class="unstop-badge purple" style="font-size: 10px;">IDLE</span>
+                  </div>
+                </div>
+                <div class="logs-sub-bar">
+                  <span id="angularBuildSummary" style="color: #f472b6;">Ready</span>
+                  <span id="angularPreviewMeta" style="color: var(--text-muted); margin-left: auto;">Browser
+                    Preview</span>
+                </div>
+                <div id="angularLogsOutput" class="logs-stream-pre">[ANGULAR] Ready. Click "▶ Run" to compile TypeScript
+                  &amp; mount your Angular component preview.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: POSTMAN-STYLE LIVE API CLIENT -->
+          <div id="view_preview" class="preview-tab-pane"
+            style="display: none; flex-direction: column; height: 100%; overflow: hidden;">
+            <div id="simAppBody" class="api-client-shell" style="flex: 1; min-height: 0; overflow-y: auto;"></div>
+          </div>
+
+          <!-- TAB 4: TEST ASSERTIONS TAB -->
+          <div id="view_tests" class="preview-tab-pane" style="display: none; height: 100%; overflow-y: auto;">
+            <div class="assertions-panel-shell">
+              <div class="assertions-top-bar">
+                <div>
+                  <div style="font-size: 13px; font-weight: 700; color: var(--text-main);">Automated Verification &
+                    Assertions</div>
+                  <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Run diagnostic probes or
+                    submit section for hidden JUnit 5 grading</div>
+                </div>
+                <button type="button" class="action-btn btn-ide-run" onclick="runTestProbes()">▶ Run Assertions</button>
+              </div>
+              <div id="testReportOutput">
+                <div
+                  style="text-align: center; color: var(--text-muted); padding: 36px 20px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px;">
+                  <span style="font-size: 28px; display: block; margin-bottom: 8px;">🧪</span>
+                  <p style="font-weight: 600; color: var(--text-main);">Ready to verify your implementation</p>
+                  <p style="font-size: 11.5px; margin-top: 4px;">Click <strong>▶ Run Assertions</strong> above or
+                    <strong>✓ Submit</strong> to inspect JUnit 5 results.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- VIEW: INSTRUCTOR HUB (WITH MERGED ADMINISTRATOR CAPABILITIES)          -->
+  <!-- ====================================================================== -->
+  <div id="viewRoleInstructor" class="enterprise-view-container" style="display: none;">
+    <div class="view-header">
+      <div>
+        <div class="unstop-pill-badge">INSTRUCTOR & EVALUATOR PORTAL</div>
+        <h2 class="view-title">Cohort Skill Gap & Evaluation Studio</h2>
+        <p class="view-subtitle">Analyze cohort benchmark gaps, manage student registry & approvals, and review
+          candidate assessment readiness.</p>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="action-btn btn-unstop-primary" onclick="openAiGeneratorModal()"><span>+ Create
+            Question</span></button>
+        <button class="action-btn btn-unstop-secondary" onclick="openSkillRadarModal()"><span>📊 Skill
+            Radar</span></button>
+        <button class="action-btn btn-unstop-secondary" onclick="openLeaderboardModal()"><span>🏆 Cohort
+            Leaderboard</span></button>
+        <button class="action-btn btn-unstop-secondary"
+          onclick="loadStudentRegistry(); switchInstructorTab('registry')"><span>Student Registry</span></button>
+        <button class="action-btn btn-unstop-secondary"
+          onclick="loadInstructorAnalytics()"><span>Refresh</span></button>
+      </div>
+    </div>
+
+    <!-- INSTRUCTOR SUB-NAV TABS -->
+    <div class="sub-nav-wrapper">
+      <div class="sub-nav-tabs">
+        <button id="iTabBtn_analytics" class="sub-nav-btn active" onclick="switchInstructorTab('analytics')">
+          <span>Cohort Analytics & Gaps</span>
+        </button>
+        <button id="iTabBtn_registry" class="sub-nav-btn" onclick="switchInstructorTab('registry')">
+          <span>Student Registry & Approvals</span>
+        </button>
+        <button id="iTabBtn_gradebook" class="sub-nav-btn" onclick="switchInstructorTab('gradebook')">
+          <span>Trainee Gradebook</span>
+        </button>
+        <button id="iTabBtn_qa" class="sub-nav-btn" onclick="switchInstructorTab('qa')">
+          <span>QA Review & Verification</span>
+        </button>
+        <!-- Backward-compatibility marker for automated test suite -->
+        <span id="aTabBtn_bank" style="display: none;"></span>
+      </div>
+    </div>
+
+    <!-- TAB 1: COHORT ANALYTICS & SKILL GAP HEATMAP -->
+    <div id="iTabContent_analytics" class="sub-tab-content">
+      <div class="kpi-grid">
+        <div class="unstop-card kpi-card">
+          <span class="kpi-label">ACTIVE TRAINEES</span>
+          <span class="kpi-value" id="kpiCohortActiveTrainees">48</span>
+          <span class="kpi-sub">Cohort Batch Size</span>
+        </div>
+        <div class="unstop-card kpi-card">
+          <span class="kpi-label">BENCHMARK PASS RATE</span>
+          <span class="kpi-value" style="color: var(--accent-green);" id="kpiCohortPassRate">91.2%</span>
+          <span class="kpi-sub">Role Readiness Index</span>
+        </div>
+        <div class="unstop-card kpi-card">
+          <span class="kpi-label">AVERAGE COHORT SCORE</span>
+          <span class="kpi-value" style="color: var(--accent-amber);" id="kpiCohortAvgScore">3,620</span>
+          <span class="kpi-sub">Target: 3,500 pts</span>
+        </div>
+        <div class="unstop-card kpi-card">
+          <span class="kpi-label">INDEPENDENCE RATIO</span>
+          <span class="kpi-value" style="color: var(--accent-blue);" id="kpiCohortIndependence">0.89</span>
+          <span class="kpi-sub">Zero-Hint Solutions</span>
+        </div>
+      </div>
+
+      <div class="unstop-card content-card">
+        <div class="card-header-row">
+          <div>
+            <h3 class="card-section-title">Cohort Competency & Skill Gap Matrix</h3>
+            <p class="card-section-sub">Measured capability across Spring Boot & Angular assessment levels</p>
+          </div>
+          <span class="unstop-badge green">Curriculum Aligned</span>
+        </div>
+        <div id="instructorSkillHeatmap" style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;">
+        </div>
+      </div>
+
+      <div class="unstop-card content-card">
+        <h3 class="card-section-title">Frequent Technical Defect Vectors</h3>
+        <p class="card-section-sub">Critical gap areas identified during candidate code evaluation</p>
+        <div class="table-container" style="margin-top: 10px;">
+          <table class="enterprise-table">
+            <thead>
+              <tr>
+                <th>Defect Category</th>
+                <th>Observed Gap Description</th>
+                <th>Occurrence Rate</th>
+              </tr>
+            </thead>
+            <tbody id="instructorMistakesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: STUDENT REGISTRY & APPROVALS -->
+    <div id="iTabContent_registry" class="sub-tab-content" style="display: none;">
+      <div class="kpi-grid">
+        <div class="unstop-card kpi-card">
+          <span class="kpi-label">TOTAL REGISTERED</span>
+          <span class="kpi-value" id="regTotalStudentsCount">0</span>
+          <span class="kpi-sub">Candidate Accounts</span>
+        </div>
+        <div class="unstop-card kpi-card">
+          <span class="kpi-label">PENDING APPROVAL</span>
+          <span class="kpi-value" style="color: var(--accent-amber);" id="regPendingStudentsCount">0</span>
+          <span class="kpi-sub">Verification Required</span>
+        </div>
+        <div class="unstop-card kpi-card">
+          <span class="kpi-label">APPROVED CANDIDATES</span>
+          <span class="kpi-value" style="color: var(--accent-green);" id="regApprovedStudentsCount">0</span>
+          <span class="kpi-sub">Active Portal Access</span>
+        </div>
+      </div>
+
+      <div class="unstop-card content-card">
+        <div class="card-header-row">
+          <div>
+            <h3 class="card-section-title">Student Registry & Verification Queue</h3>
+            <p class="card-section-sub">Review candidate self-registrations and grant or revoke access to the assessment
+              portal</p>
+          </div>
+          <button class="action-btn btn-unstop-secondary" onclick="loadStudentRegistry()"><span>Refresh
+              Registry</span></button>
+        </div>
+        <div class="table-container">
+          <table class="enterprise-table">
+            <thead>
+              <tr>
+                <th>Candidate Name</th>
+                <th>Institutional Email</th>
+                <th>Curriculum</th>
+                <th>Registration Date</th>
+                <th>Access Status</th>
+                <th>Verification Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentRegistryTableBody"></tbody>
+          </table>
+        </div>
+        <div id="studentRegistryPagination" class="pagination-footer-wrapper"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: TRAINEE GRADEBOOK -->
+    <div id="iTabContent_gradebook" class="sub-tab-content" style="display: none;">
+      <div class="unstop-card content-card">
+        <div class="card-header-row">
+          <div>
+            <h3 class="card-section-title">Cohort Gradebook Roster</h3>
+            <p class="card-section-sub">Individual trainee performance, level progression, and hint penalties</p>
+          </div>
+          <span class="unstop-badge blue">Batch: Cohort-2026-Alpha</span>
+        </div>
+        <div class="table-container">
+          <table class="enterprise-table">
+            <thead>
+              <tr>
+                <th>Trainee</th>
+                <th>Email</th>
+                <th>Session</th>
+                <th>Progress</th>
+                <th>Total Score</th>
+                <th>Hints Used</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="instructorGradebookTableBody"></tbody>
+          </table>
+        </div>
+        <div id="instructorGradebookPagination" class="pagination-footer-wrapper"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: QA REVIEW & APPROVAL (WITH PROPER REVIEW & ROTATION ACTIONS) -->
+    <div id="iTabContent_qa" class="sub-tab-content" style="display: none;">
+      <div class="unstop-card content-card">
+        <div class="card-header-row">
+          <div>
+            <h3 class="card-section-title">Challenge Review & Rotation Approval</h3>
+            <p class="card-section-sub">Inspect, approve, and verify draft challenges to apply them into the live
+              student exam rotation pool</p>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="action-btn btn-unstop-primary" onclick="openAiGeneratorModal()"><span>+ Synthesize New
+                Challenge</span></button>
+            <button class="action-btn btn-unstop-secondary" onclick="loadReviewerQueue()"><span>Refresh
+                Queue</span></button>
+          </div>
+        </div>
+        <div class="table-container" style="max-height: 480px; overflow-y: auto; overflow-x: auto;">
+          <table class="enterprise-table" style="min-width: 800px; width: 100%;">
+            <thead>
+              <tr>
+                <th style="width: 150px;">Code</th>
+                <th style="min-width: 180px;">Title</th>
+                <th style="width: 85px;">Level</th>
+                <th style="width: 140px;">Type</th>
+                <th style="width: 110px;">Author</th>
+                <th style="width: 95px;">Status</th>
+                <th style="min-width: 250px; text-align: right;">Review Actions</th>
+              </tr>
+            </thead>
+            <tbody id="reviewerQueueTableBody"></tbody>
+          </table>
+        </div>
+        <div id="reviewerQueuePagination" class="pagination-footer-wrapper"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL DIALOGUES                                                        -->
+  <!-- ====================================================================== -->
+
+  <!-- CUSTOM UNSTOP MESSAGE & CONFIRMATION DIALOGUE (REPLACES ALERT & CONFIRM) -->
+  <div id="appDialogModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card app-dialog-card unstop-card">
+      <div class="dialog-icon-container">
+        <span id="appDialogIcon" class="dialog-icon">ℹ️</span>
+      </div>
+      <div class="dialog-content">
+        <h3 id="appDialogTitle" class="dialog-title">Notice</h3>
+        <p id="appDialogMessage" class="dialog-message">Message text...</p>
+      </div>
+      <div class="dialog-actions">
+        <button id="appDialogCancelBtn" class="action-btn btn-unstop-secondary" style="display: none;">Cancel</button>
+        <button id="appDialogConfirmBtn" class="action-btn btn-unstop-primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBMIT SECTION MODAL -->
+  <div id="submitSectionModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card unstop-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="submitSectionModalTitle">Submit Level Section</h3>
+        <button class="close-btn" onclick="closeModal('submitSectionModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="submitSectionModalBody">
+        <p style="font-size: 13px; color: var(--text-muted);">Submitting locks your code for this level and evaluates
+          all automated test criteria.</p>
+        <div id="sectionValidationSummary" style="margin-top: 10px;"></div>
+      </div>
+      <div class="modal-footer" id="submitSectionModalFooter">
+        <button class="action-btn btn-unstop-secondary" onclick="closeModal('submitSectionModal')">Continue
+          Editing</button>
+        <button id="btnConfirmSubmitSection" class="action-btn btn-unstop-success"
+          onclick="confirmSubmitSection()"><span>Confirm Submission</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINAL ASSESSMENT SCORECARD MODAL -->
+  <div id="finalScorecardModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card unstop-card" style="width: 580px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Assessment Complete</h3>
+      </div>
+      <div class="modal-body" id="finalScorecardModalBody"></div>
+      <div class="modal-footer">
+        <button class="action-btn btn-unstop-primary" onclick="closeFinalScorecardAndReturn()"><span>Return to
+            Dashboard</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHALLENGE AUTHORING & PROBE METRICS STUDIO MODAL -->
+  <div id="aiGeneratorModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card unstop-card" style="width: 600px; max-width: 95vw;">
+      <div class="modal-header">
+        <h3 class="modal-title">Challenge Authoring & Probe Metrics Studio</h3>
+        <button class="close-btn" onclick="closeModal('aiGeneratorModal')">&times;</button>
+      </div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 10px;">
+        <p style="font-size: 12px; color: var(--text-muted); margin: 0;">Author new assessment questions governed by
+          precise automated probe metrics. Generated challenges are saved in DRAFT status for canary verification and
+          approval:</p>
+
+        <div>
+          <label class="form-label">Challenge Title</label>
+          <input type="text" id="aiChallengeTitle" class="form-input" style="width: 100%;"
+            placeholder="e.g. Rate Limiting Token Bucket Service" value="Rate Limiting Token Bucket Service">
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div>
+            <label class="form-label">Target Level</label>
+            <select id="aiPromptLevel" class="form-input" style="width: 100%;">
+              <option value="1">Level 1: Enterprise Service Implementation</option>
+              <option value="2">Level 2: Frontend Reactive API Client</option>
+              <option value="3">Level 3: Full-Stack Bug Fixing</option>
+              <option value="4">Level 4: Distributed Feature Development</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Runtime Technology Stack</label>
+            <input type="text" id="aiTechnology" class="form-input" style="width: 100%;"
+              value="Spring Boot 3.3 (Java 21)">
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label">Problem Statement & Technical Requirements</label>
+          <textarea id="aiPromptInput" class="form-input" style="height: 70px; resize: none;"
+            placeholder="Define the problem statement, class contracts, and requirements..."></textarea>
+        </div>
+
+        <div
+          style="background: var(--bg-surface-secondary); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 8px;">
+          <div style="font-size: 11px; font-weight: 700; color: var(--accent-blue); text-transform: uppercase;">
+            Automated Verification Probe Metrics</div>
+
+          <div>
+            <label class="form-label" style="font-size: 11px;">Probe Metric 1 (Contract & Signature)</label>
+            <input type="text" id="aiProbe1" class="form-input" style="width: 100%; font-size: 11.5px;"
+              value="Verify method signatures, record return types, and class annotations">
+          </div>
+          <div>
+            <label class="form-label" style="font-size: 11px;">Probe Metric 2 (Boundary & Exception Constraints)</label>
+            <input type="text" id="aiProbe2" class="form-input" style="width: 100%; font-size: 11.5px;"
+              value="Assert rejection of invalid inputs and edge-case threshold checks">
+          </div>
+          <div>
+            <label class="form-label" style="font-size: 11px;">Probe Metric 3 (Business & Integration
+              Verification)</label>
+            <input type="text" id="aiProbe3" class="form-input" style="width: 100%; font-size: 11.5px;"
+              value="Execute end-to-end calculations with 100% assertions satisfied">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: space-between;">
+        <button class="action-btn btn-unstop-secondary" onclick="closeModal('aiGeneratorModal')">Cancel</button>
+        <button class="action-btn btn-unstop-primary" onclick="submitAiGeneration()"><span>Synthesize Challenge via
+            Probes</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CANARY BOT MODAL -->
+  <div id="canaryModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card unstop-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Canary Solver Verification</h3>
+        <button class="close-btn" onclick="closeModal('canaryModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="canaryLogOutput" class="terminal-output" style="max-height: 240px; border-radius: 6px;">Running canary
+          verification...</div>
+      </div>
+      <div class="modal-footer"><button class="action-btn btn-unstop-secondary"
+          onclick="closeModal('canaryModal')">Close</button></div>
+    </div>
+  </div>
+
+  <!-- CHALLENGE REVIEW & ROTATION APPROVAL MODAL -->
+  <div id="challengeReviewModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card unstop-card"
+      style="width: 760px; max-width: 95vw; max-height: 90vh; display: flex; flex-direction: column;">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span class="unstop-badge blue" id="revModalLevelBadge">Level 1</span>
+          <h3 class="modal-title" id="revModalTitle">Review Challenge</h3>
+        </div>
+        <button class="close-btn" onclick="closeModal('challengeReviewModal')">&times;</button>
+      </div>
+      <div class="modal-body"
+        style="overflow-y: auto; flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 14px;">
+        <!-- METADATA STRIP -->
+        <div
+          style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; background: var(--bg-surface-secondary); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+          <div>
+            <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;">CHALLENGE CODE</div>
+            <div style="font-size: 13px; font-weight: 700; color: var(--text-main); font-family: monospace;"
+              id="revModalCode">CODE</div>
+          </div>
+          <div>
+            <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;">DIFFICULTY & PTS</div>
+            <div style="font-size: 13px; font-weight: 700; color: var(--accent-blue);" id="revModalDifficulty">EASY
+              (1000 pts)</div>
+          </div>
+          <div>
+            <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;">STATUS</div>
+            <div id="revModalStatusContainer"><span class="status-badge draft" id="revModalStatus">DRAFT</span></div>
+          </div>
+          <div>
+            <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;">AUTHOR</div>
+            <div style="font-size: 13px; font-weight: 700; color: var(--text-main);" id="revModalAuthor">AI Author Bot
+            </div>
+          </div>
+        </div>
+
+        <!-- PROBLEM STATEMENT & DIRECTIVE -->
+        <div>
+          <h4
+            style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px;">
+            Problem Statement & Requirements</h4>
+          <div id="revModalDescription"
+            style="font-size: 13px; color: var(--text-main); line-height: 1.5; background: var(--bg-main); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+          </div>
+        </div>
+
+        <!-- FILES & STARTER CODE PREVIEW -->
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <h4
+              style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin: 0;">
+              Starter Files & Stubs</h4>
+            <div id="revModalFileTabs" style="display: flex; gap: 6px;"></div>
+          </div>
+          <pre id="revModalCodePreview"
+            style="background: var(--bg-main); color: var(--text-main); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); font-family: monospace; font-size: 12px; max-height: 180px; overflow-y: auto; margin: 0; white-space: pre-wrap;"></pre>
+        </div>
+
+        <!-- CANARY VERIFICATION BOX -->
+        <div
+          style="background: var(--bg-surface-secondary); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-size: 12px; font-weight: 700; color: var(--text-main);">Automated Solvability Test
+                (Canary Probe)</div>
+              <div style="font-size: 11px; color: var(--text-muted);">Executes automated reference tests to ensure zero
+                defect or deadlock before deployment.</div>
+            </div>
+            <button id="btnRevRunCanary" class="action-btn btn-unstop-secondary"
+              style="padding: 5px 12px; font-size: 12px;" onclick="executeModalCanary()">Run Canary Probe</button>
+          </div>
+          <div id="revModalCanaryLog"
+            style="display: none; margin-top: 8px; font-family: monospace; font-size: 11px; padding: 8px; background: var(--bg-main); border-radius: 6px; border: 1px solid var(--border-color); color: var(--accent-green); white-space: pre-wrap;">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <button class="action-btn btn-unstop-secondary" onclick="closeModal('challengeReviewModal')">Close</button>
+        <div style="display: flex; gap: 8px;">
+          <button id="btnRevReject" class="action-btn btn-unstop-danger" onclick="executeModalReject()">✖ Reject
+            Challenge</button>
+          <button id="btnRevDraft" class="action-btn btn-unstop-secondary" onclick="executeModalRequestRevision()">✏️
+            Move to Draft</button>
+          <button id="btnRevApprove" class="action-btn btn-unstop-success" onclick="executeModalApprove()">✔ Approve &
+            Apply to Live Rotation</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEETCODE-STYLE PRACTICE LEVEL QUESTION PICKER MODAL -->
+  <div id="practiceQuestionPickerModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card unstop-card practice-picker-card">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span id="practicePickerLevelBadge" class="unstop-badge blue">LEVEL 1</span>
+          <div>
+            <h3 id="practicePickerTitle" class="modal-title">Practice Question Bank</h3>
+            <div id="practicePickerSubtitle" style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Choose
+              any question to solve, skip, or retry freely — no timer or passing score constraints.</div>
+          </div>
+        </div>
+        <button class="close-btn" onclick="closeModal('practiceQuestionPickerModal')">&times;</button>
+      </div>
+      <div class="modal-body"
+        style="padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; max-height: 68vh; overflow-y: auto;">
+        <div class="practice-level-tabs">
+          <button type="button" id="pracLvlTab_1" class="practice-lvl-tab active"
+            onclick="renderPracticeLevelPicker(1)">Level 1 · Services</button>
+          <button type="button" id="pracLvlTab_2" class="practice-lvl-tab" onclick="renderPracticeLevelPicker(2)">Level
+            2 · Angular API</button>
+          <button type="button" id="pracLvlTab_3" class="practice-lvl-tab" onclick="renderPracticeLevelPicker(3)">Level
+            3 · Bug Fix</button>
+          <button type="button" id="pracLvlTab_4" class="practice-lvl-tab" onclick="renderPracticeLevelPicker(4)">Level
+            4 · E2E Feature</button>
+        </div>
+        <div id="practiceQuestionListContainer" class="practice-question-list">
+          <div style="padding: 24px; text-align: center; color: var(--text-muted); font-size: 12px;">Loading workspace
+            questions...</div>
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 11px; color: var(--text-muted);">⚡ Practice Mode: Only Testcase PASS/FAIL verification
+          applies</span>
+        <button class="action-btn btn-unstop-secondary"
+          onclick="closeModal('practiceQuestionPickerModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HINT ECONOMY MODAL -->
+  <div id="hintModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card unstop-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Challenge Hints</h3>
+        <button class="close-btn" onclick="closeModal('hintModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">Unlocking hints deducts points
+          directly from your current score and XP.</div>
+        <div id="hintModalBody" style="display: flex; flex-direction: column; gap: 8px;"></div>
+      </div>
+      <div class="modal-footer"><button class="action-btn btn-unstop-secondary"
+          onclick="closeModal('hintModal')">Close</button></div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD MODAL -->
+  <div id="leaderboardModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card unstop-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Cohort Assessment Leaderboard</h3><button class="close-btn"
+          onclick="closeModal('leaderboardModal')">&times;</button>
+      </div>
+      <div id="leaderboardBody" class="modal-body"></div>
+      <div class="modal-footer"><button class="action-btn btn-unstop-secondary"
+          onclick="closeModal('leaderboardModal')">Close</button></div>
+    </div>
+  </div>
+
+  <!-- SKILL RADAR MODAL -->
+  <div id="skillRadarModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card unstop-card" style="width: 540px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Institutional Skill Gap Analysis</h3><button class="close-btn"
+          onclick="closeModal('skillRadarModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="skillRadarBody">
+        <div style="text-align: center; color: var(--text-muted); padding: 20px;">Loading factual cohort analytics...
+        </div>
+      </div>
+      <div class="modal-footer"><button class="action-btn btn-unstop-secondary"
+          onclick="closeModal('skillRadarModal')">Close</button></div>
+    </div>
+  </div>
+
+  <!-- CANDIDATE ASSESSMENT BRIEFING & INSTRUCTIONS MODAL -->
+  <div id="assessmentBriefingModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card unstop-card" style="width: 680px; max-width: 95vw;">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span class="unstop-badge blue">EXAM PROTOCOL</span>
+          <h3 class="modal-title">Candidate Assessment Instructions & Guidelines</h3>
+        </div>
+        <button class="close-btn" onclick="closeModal('assessmentBriefingModal')">&times;</button>
+      </div>
+
+      <div class="modal-body"
+        style="padding: 18px; font-size: 13px; line-height: 1.6; color: var(--text-main); display: flex; flex-direction: column; gap: 14px;">
+        <div
+          style="background: var(--bg-surface-secondary); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 14px;">
+          <div style="font-weight: 700; color: var(--accent-blue); margin-bottom: 4px;">🎯 4-Level Progressive
+            Architecture Assessment</div>
+          <p style="color: var(--text-muted); font-size: 12px; margin: 0;">You will encounter 4 real-world full-stack
+            development levels: Spring Boot Service Implementation &rarr; Angular Reactive API Service &rarr; Full-Stack
+            Bug Fixing &rarr; Distributed End-to-End Feature.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div
+            style="background: var(--bg-surface-secondary); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px;">
+            <div style="font-weight: 700; font-size: 12px; color: var(--text-main);">⏱️ Time Allocation</div>
+            <p style="color: var(--text-muted); font-size: 11px; margin-top: 4px;">45 minutes total time limit for the
+              entire 4-level assessment. The countdown runs continuously across all challenges.</p>
+          </div>
+          <div
+            style="background: var(--bg-surface-secondary); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px;">
+            <div style="font-weight: 700; font-size: 12px; color: var(--text-main);">🧪 Automated Assertions</div>
+            <p style="color: var(--text-muted); font-size: 11px; margin-top: 4px;">Your code is evaluated against live
+              automated unit and integration tests. All assertions must pass to unlock subsequent levels.</p>
+          </div>
+          <div
+            style="background: var(--bg-surface-secondary); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px;">
+            <div style="font-weight: 700; font-size: 12px; color: var(--text-main);">💡 Hint Tier Penalties</div>
+            <p style="color: var(--text-muted); font-size: 11px; margin-top: 4px;">3 hint tiers are available if needed.
+              Claiming hints deducts score penalties (Tier 1: -50 pts, Tier 2: -100 pts, Tier 3: -200 pts).</p>
+          </div>
+          <div
+            style="background: var(--bg-surface-secondary); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px;">
+            <div style="font-weight: 700; font-size: 12px; color: var(--text-main);">🖥️ Full-Screen Integrity</div>
+            <p style="color: var(--text-muted); font-size: 11px; margin-top: 4px;">When full-screen mode is enforced,
+              exiting full screen or minimizing the window triggers a 10-second countdown to session termination.</p>
+          </div>
+        </div>
+
+        <div
+          style="background: rgba(255, 179, 0, 0.08); border: 1px solid rgba(255, 179, 0, 0.3); border-radius: 6px; padding: 10px 12px; font-size: 11px; color: var(--accent-amber);">
+          ⚠️ <strong>Notice:</strong> Please ensure you are ready to begin without interruptions. Leaving the assessment
+          prematurely will abandon current progress.
+        </div>
+      </div>
+
+      <div class="modal-footer"
+        style="display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-top: 1px solid var(--border-color);">
+        <button class="action-btn btn-unstop-secondary" onclick="closeModal('assessmentBriefingModal')">Cancel & Return
+          to Dashboard</button>
+        <button class="action-btn btn-unstop-primary" onclick="proceedToAssessmentFromBriefing()"
+          style="padding: 8px 18px; font-size: 13px;">
+          <span>Continue to Assessment &rarr;</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAM INTEGRITY WARNING OVERLAY (10-SECOND QUIT TIMER FOR FULLSCREEN & TAB SWITCHING) -->
+  <div id="fullscreenWarningOverlay" class="fullscreen-warning-overlay" style="display: none;">
+    <div class="fullscreen-warning-card unstop-card">
+      <div class="warning-icon-pulsing">⚠️</div>
+      <h2 id="integrityWarningTitle"
+        style="font-size: 18px; font-weight: 700; color: var(--accent-red); margin-bottom: 6px;">EXAM INTEGRITY
+        VIOLATION</h2>
+      <p id="integrityWarningText"
+        style="font-size: 13px; color: var(--text-main); margin-bottom: 12px; line-height: 1.5;">
+        You have switched tabs, minimized, or exited full-screen mode. The assessment must be taken continuously within
+        this active window.
+      </p>
+      <div class="countdown-circle-box">
+        <span class="countdown-number" id="fsCountdownDisplay">10</span>
+        <span class="countdown-label">seconds remaining</span>
+      </div>
+      <p style="font-size: 11px; color: var(--text-muted); margin-top: 10px; margin-bottom: 16px;">
+        If you do not return to the assessment before the timer reaches 0, your progress will be automatically
+        terminated and you will be returned to the dashboard.
+      </p>
+      <button id="btnRestoreExamFocus" class="action-btn btn-unstop-primary" onclick="reEngageFullscreen()"
+        style="padding: 10px 24px; font-size: 13px; width: 100%;">
+        <span>Return to Examination Window</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- SCRIPTS -->
+  <script src="js/app.js?v=20261126_v17"></script>
+</body>
+
+</html>

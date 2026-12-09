@@ -1,0 +1,69 @@
+{
+  "id": "L4-Q3",
+  "code": "E2E-EXPENSE-APPROVAL",
+  "level": 4,
+  "questionSlot": "question3",
+  "workspaceKey": "level4/question3",
+  "title": "Expense Claim & Manager Approval Feature",
+  "category": "FULLSTACK_FEATURE_DEVELOPMENT",
+  "technology": "Spring Boot 3.3 & Angular 18",
+  "difficulty": "HARD",
+  "basePoints": 1000,
+  "description": "Complete the full-stack Expense Claim & Manager Approval workflow across ExpenseClaimEntity, ExpenseRepository, ExpenseAuditPublisher, ExpenseApprovalService, ExpenseController, expense.service.ts, and expense.component.ts.",
+  "editableFiles": [
+    "backend/src/main/java/com/codearena/entity/ExpenseClaimEntity.java",
+    "backend/src/main/java/com/codearena/repository/ExpenseRepository.java",
+    "backend/src/main/java/com/codearena/event/ExpenseAuditPublisher.java",
+    "backend/src/main/java/com/codearena/service/ExpenseApprovalService.java",
+    "backend/src/main/java/com/codearena/controller/ExpenseController.java",
+    "frontend/src/app/services/expense.service.ts",
+    "frontend/src/app/components/expense.component.ts"
+  ],
+  "problemStatement": {
+    "scenario": "Finance requires an automated employee expense workflow. Small claims up to $5,000 are auto-approved immediately, whereas high-value claims above $5,000 require managerial escalation and an immutable compliance audit event.",
+    "objective": "Complete the full-stack Expense Claim & Manager Approval workflow across ExpenseClaimEntity, ExpenseRepository, ExpenseAuditPublisher, ExpenseApprovalService, ExpenseController, expense.service.ts, and expense.component.ts.",
+    "methodOrApiContract": "// Backend REST API\nPOST /api/expenses/submit\nBody: { \"description\": \"Cloud Conference Pass\", \"amount\": 1200.00 }\n201 Created -> { \"claimId\": 1, \"approvalStatus\": \"AUTO_APPROVED\" | \"PENDING_MANAGER_APPROVAL\", \"message\": \"...\" }",
+    "requirements": [
+      {
+        "rule": "Tier 1 — JPA Entity & Repository",
+        "detail": "Map ExpenseClaimEntity.java with @Entity, @Table, @Id @GeneratedValue and verify ExpenseRepository contracts (findByApprovalStatus, sumAmountByStatus)."
+      },
+      {
+        "rule": "Tier 2 — Fiscal Approval Threshold Service",
+        "detail": "In ExpenseApprovalService (@Service @Transactional), validate amount > 0; mark claims <= 5000.0 as AUTO_APPROVED and claims > 5000.0 as PENDING_MANAGER_APPROVAL; persist to ExpenseRepository."
+      },
+      {
+        "rule": "Tier 3 — Compliance Audit Event",
+        "detail": "When amount > 5000.0, invoke ExpenseAuditPublisher.publishManagerApprovalRequest(...) to notify managerial compliance listeners."
+      },
+      {
+        "rule": "Tier 4 — REST Controller Endpoint",
+        "detail": "In ExpenseController (@PostMapping(\"/submit\")), invoke ExpenseApprovalService and return ResponseEntity.status(HttpStatus.CREATED) with ClaimStatus."
+      },
+      {
+        "rule": "Tier 5 — Angular Reactive Expense UI",
+        "detail": "In expense.component.ts onSubmit(), validate expenseForm, call expenseService.submitClaim(this.expenseForm.value).subscribe(...), and bind statusResult to render the approval badge."
+      }
+    ],
+    "examples": [
+      {
+        "label": "Auto-Approved Claim",
+        "input": "POST /api/expenses/submit { \"description\": \"Monitors\", \"amount\": 1800 }",
+        "output": "201 Created -> approvalStatus: \"AUTO_APPROVED\""
+      },
+      {
+        "label": "Escalated Claim",
+        "input": "POST /api/expenses/submit { \"description\": \"Annual License\", \"amount\": 7500 }",
+        "output": "201 Created -> approvalStatus: \"PENDING_MANAGER_APPROVAL\" + Audit Event"
+      }
+    ],
+    "architectureNotes": "Threshold boundary: exactly $5,000.00 is AUTO_APPROVED (<= 5000); strictly greater than $5,000.00 triggers PENDING_MANAGER_APPROVAL and compliance audit publication.",
+    "verificationCriteria": [
+      "Tier 1: JPA ExpenseClaimEntity mapping and ExpenseRepository queries",
+      "Tier 2: Transactional service enforces $5000 auto-approve vs manager-escalation rule",
+      "Tier 3: ExpenseAuditPublisher triggered for claims exceeding $5000",
+      "Tier 4: POST /api/expenses/submit returns 201 CREATED with ClaimStatus",
+      "Tier 5: Angular ExpenseComponent submits form and displays dynamic approval status"
+    ]
+  }
+}

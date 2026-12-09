@@ -1,0 +1,131 @@
+============================================================================================================================
+  STACKCRAFT FULL-STACK ASSESSMENT PLATFORM — API PERFORMANCE TEST REPORT
+============================================================================================================================
+  Run ID               : PERF-2026-12-01_10-05-25-768-A88C
+  Generated At (ISO)   : 2026-12-01T04:35:25.768Z
+  Report File          : api-perf-report_2026-12-01_10-05-25-768_a88c.txt
+  Target Base URL      : http://127.0.0.1:3000
+  Standard Iterations  : 8 req/endpoint | Heavy (JVM/Maven) Iterations: 2 req/endpoint
+  Sandbox Mode         : LOCAL (Active Driver: LOCAL)
+  Java Compiler Engine : PROGRAMMATIC_API (Warm Daemon: YES on :3099 JDK 25.0.3)
+============================================================================================================================
+
+1. EXECUTIVE SUMMARY
+----------------------------------------------------------------------------------------------------------------------------
+  Endpoints Benchmarked : 43
+  Total HTTP/SSE Calls  : 249  (Passed: 249, Failed: 0, Success Rate: 100.00%)
+  Total Suite Duration  : 79.64 s
+  Avg Latency (Fast API): 35.42 ms across 38 REST endpoints
+  Avg Latency (JVM/Exec): 8211.53 ms across 5 real compile/boot/test endpoints
+  Concurrent Burst (4x): 24 reqs in 499.2 ms -> 48.1 req/s (P95: 159.2 ms)
+  Overall Suite Verdict : PASS (100% APIs healthy)
+
+2. PER-ENDPOINT PERFORMANCE BREAKDOWN
+
+  [Category: Platform & System]
+  ----------------------------------------------------------------------------------------------------------------------------
+  METHOD ENDPOINT                                     N  OK/ERR    HTTP   MIN ms   AVG ms   P50 ms   P95 ms   MAX ms   REQ/S   BYTES
+  ----------------------------------------------------------------------------------------------------------------------------
+  GET    /api/v2/config                               8     8/0     200      0.7      1.0      0.9      1.8      1.8   985.4     359
+  GET    /api/v2/security/posture                     8     8/0     200      1.6      2.0      1.8      3.7      3.7   488.4     840
+  GET    /api/v2/workspaces/hierarchy                 8     8/0     200     61.9     90.0     65.9    252.5    252.5    11.1    6161
+  GET    /api/v2/templates                            8     8/0     200      2.6      5.1      2.7     21.6     21.6   195.4    5940
+  GET    /api/v2/assessment-management/tree           8     8/0     200      8.1      8.5      8.3      9.4      9.4   117.7    2982
+  GET    /api/v2/db/status                            8     8/0     200      0.5      0.6      0.6      0.8      0.8  1592.0     214
+
+  [Category: Auth & RBAC]
+  ----------------------------------------------------------------------------------------------------------------------------
+  METHOD ENDPOINT                                     N  OK/ERR    HTTP   MIN ms   AVG ms   P50 ms   P95 ms   MAX ms   REQ/S   BYTES
+  ----------------------------------------------------------------------------------------------------------------------------
+  POST   /api/v2/auth/login                           8     8/0     200      1.0     16.3      1.1    122.3    122.3    61.3     382
+  GET    /api/v2/user/profile                         8     8/0     200      0.5      0.5      0.5      0.5      0.5  1995.7     370
+  POST   /api/v2/user/switch-role (403 guard)         8     8/0     403      0.5      0.6      0.6      0.7      0.7  1777.1     121
+  GET    /api/v2/admin/rbac-matrix                    8     8/0     200      0.5      0.6      0.5      0.8      0.8  1759.1    1420
+  POST   /api/v2/auth/register (dup check)            8     8/0     400      0.9      1.1      1.0      1.5      1.5   919.2      92
+  POST   /api/v2/auth/logout                          4     4/0     200      0.5      0.5      0.5      0.5      0.5  1904.2      16
+
+  [Category: Dashboard & Practice]
+  ----------------------------------------------------------------------------------------------------------------------------
+  METHOD ENDPOINT                                     N  OK/ERR    HTTP   MIN ms   AVG ms   P50 ms   P95 ms   MAX ms   REQ/S   BYTES
+  ----------------------------------------------------------------------------------------------------------------------------
+  GET    /api/v2/student/dashboard                    8     8/0     200      4.1      9.0      4.8     37.9     37.9   111.4   25440
+  GET    /api/v2/practice/catalog                     8     8/0     200     63.2     70.6     64.3    102.9    102.9    14.2   11382
+  POST   /api/v2/practice/start                       4     4/0     201    155.7    171.1    166.8    188.9    188.9     5.8   19431
+  GET    /api/v2/exam/angular-preview/:id/2           8     8/0     200      1.0     10.4      1.3     72.2     72.2    96.2   10893
+  POST   /api/v2/practice/cleanup                     4     4/0     200     12.1     12.8     12.8     13.5     13.5    78.0     204
+
+  [Category: Exam Lifecycle]
+  ----------------------------------------------------------------------------------------------------------------------------
+  METHOD ENDPOINT                                     N  OK/ERR    HTTP   MIN ms   AVG ms   P50 ms   P95 ms   MAX ms   REQ/S   BYTES
+  ----------------------------------------------------------------------------------------------------------------------------
+  POST   /api/v2/exam/start                           3     3/0     201    202.8    262.6    230.6    354.2    354.2     3.8   73731
+  GET    /api/v2/exam/active-session                  8     8/0     200     82.9     99.8     97.1    116.7    116.7    10.0   76462
+  GET    /api/v2/exam/session/:id                     8     8/0     200     73.5     78.8     77.1     93.9     93.9    12.7   76469
+  GET    /api/v2/exam/blueprint/:id                   8     8/0     200      0.5      0.6      0.6      0.9      0.9  1595.6    2816
+  POST   /api/v2/exam/save                            8     8/0     200      2.6      3.0      2.8      4.1      4.1   335.5     132
+  POST   /api/v2/exam/workspace/snapshot              4     4/0     200      3.7      5.4      3.9     10.1     10.1   183.7     128
+  POST   /api/v2/exam/reset-file                      4     4/0     200      3.0      3.2      3.1      3.6      3.6   308.3     986
+  GET    /api/v2/exam/logs/:id                        8     8/0     200      1.0      3.5      1.1     20.0     20.0   288.0      61
+  POST   /api/v2/exam/preview-simulate                8     8/0     200      0.6      0.7      0.6      1.2      1.2  1400.2     850
+  POST   /api/hints/claim                             4     4/0     200      0.6      0.7      0.6      1.1      1.1  1339.6     336
+
+  [Category: Real JVM & Grading]
+  ----------------------------------------------------------------------------------------------------------------------------
+  METHOD ENDPOINT                                     N  OK/ERR    HTTP   MIN ms   AVG ms   P50 ms   P95 ms   MAX ms   REQ/S   BYTES
+  ----------------------------------------------------------------------------------------------------------------------------
+  POST   /api/v2/exam/run (compile+boot)              2     2/0     200   5896.8   7823.5   5896.8   9750.1   9750.1     0.1   13253
+  GET    /api/v2/exam/logs/stream (SSE)               2     2/0     200   5984.5   6969.3   5984.5   7954.0   7954.0     0.1   10133
+  POST   /api/v2/exam/api-request (live HTTP)         2     2/0     200   4928.2   5340.2   4928.2   5752.3   5752.3     0.2    4291
+  POST   /api/v2/exam/test (Maven JUnit 5)            2     2/0     200  10016.2  11496.1  10016.2  12976.0  12976.0     0.1    5531
+  POST   /api/v2/exam/submit-level                    1     1/0     200   9428.6   9428.6   9428.6   9428.6   9428.6     0.1   82214
+  POST   /api/v2/exam/finish (cleanup)                3     3/0     200     44.4     48.5     45.1     56.0     56.0    20.6   74640
+
+  [Category: Instructor & Admin]
+  ----------------------------------------------------------------------------------------------------------------------------
+  METHOD ENDPOINT                                     N  OK/ERR    HTTP   MIN ms   AVG ms   P50 ms   P95 ms   MAX ms   REQ/S   BYTES
+  ----------------------------------------------------------------------------------------------------------------------------
+  GET    /api/v2/instructor/students                  8     8/0     200      1.4      1.8      1.6      2.3      2.3   563.0   14234
+  POST   /api/v2/instructor/approve-student           4     4/0     200      1.7      5.0      1.9     14.4     14.4   198.8     212
+  GET    /api/v2/questions                            8     8/0     200      1.2      1.6      1.3      3.5      3.5   634.8    5782
+  POST   /api/v2/ai/generate-challenge                1     1/0     201      7.8      7.8      7.8      7.8      7.8   127.8    2179
+  POST   /api/v2/canary/execute                       3     3/0     200    406.1    407.2    407.4    408.0    408.0     2.5     563
+  POST   /api/v2/workflow/decision                    3     3/0     200      2.0      2.6      2.2      3.4      3.4   392.0    1154
+  POST   /api/v2/workflow/review (alias)              3     3/0     200      2.1      2.2      2.2      2.2      2.2   462.5    1154
+  GET    /api/v2/workflow/logs                        8     8/0     200      1.8      2.8      2.0      8.2      8.2   353.7   34069
+  GET    /api/v2/analytics/instructor                 8     8/0     200      3.4      6.2      3.6     24.7     24.7   161.2   12778
+  POST   /api/v2/admin/reap-idle-sessions             4     4/0     200      1.0      1.1      1.0      1.4      1.4   896.9      69
+
+3. LATENCY RANKINGS
+----------------------------------------------------------------------------------------------------------------------------
+  Top 5 Slowest Endpoints (by Avg Latency):
+    1. POST /api/v2/exam/test (Maven JUnit 5)          avg=11496.1 ms | p95=12976.0 ms | max=12976.0 ms
+    2. POST /api/v2/exam/submit-level                  avg=9428.6 ms | p95=9428.6 ms | max=9428.6 ms
+    3. POST /api/v2/exam/run (compile+boot)            avg=7823.5 ms | p95=9750.1 ms | max=9750.1 ms
+    4. GET  /api/v2/exam/logs/stream (SSE)             avg=6969.3 ms | p95=7954.0 ms | max=7954.0 ms
+    5. POST /api/v2/exam/api-request (live HTTP)       avg=5340.2 ms | p95=5752.3 ms | max=5752.3 ms
+
+  Top 5 Fastest Endpoints (by Avg Latency):
+    1. GET  /api/v2/user/profile                       avg=0.50 ms | p95=0.51 ms
+    2. POST /api/v2/auth/logout                        avg=0.53 ms | p95=0.54 ms
+    3. POST /api/v2/user/switch-role (403 guard)       avg=0.56 ms | p95=0.65 ms
+    4. GET  /api/v2/admin/rbac-matrix                  avg=0.57 ms | p95=0.84 ms
+    5. GET  /api/v2/exam/blueprint/:id                 avg=0.63 ms | p95=0.90 ms
+
+4. CONCURRENT LOAD BURST SUMMARY
+----------------------------------------------------------------------------------------------------------------------------
+  Workers (Concurrency) : 4
+  Total Burst Requests  : 24 (Passed: 24, Failed: 0)
+  Total Wall Time       : 499.2 ms
+  Aggregate Throughput  : 48.1 req/s
+  Latency Distribution  : min=0.7ms | avg=70.9ms | p50=68.5ms | p95=159.2ms | max=335.3ms
+
+5. PERFORMANCE OBSERVATIONS & SLA CHECK
+----------------------------------------------------------------------------------------------------------------------------
+  [WARN] Standard API GET /api/v2/workspaces/hierarchy exceeded 250ms P95 (252.5 ms).
+  [WARN] Standard API POST /api/v2/exam/start exceeded 250ms P95 (354.2 ms).
+  [WARN] Standard API POST /api/v2/canary/execute exceeded 250ms P95 (408.0 ms).
+  [OK]   All real JVM / Spring Boot / Maven execution APIs completed within 15s P95.
+  [OK]   Zero unexpected HTTP errors or timeouts across all tested endpoints.
+============================================================================================================================
+  END OF REPORT (PERF-2026-12-01_10-05-25-768-A88C)
+============================================================================================================================

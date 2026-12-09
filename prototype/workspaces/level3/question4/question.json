@@ -1,0 +1,54 @@
+{
+  "id": "L3-Q4",
+  "code": "BUG-BEAN-DI-CONFIG",
+  "level": 3,
+  "questionSlot": "question4",
+  "workspaceKey": "level3/question4",
+  "title": "Missing @Service Bean & Dependency Injection Startup Failure",
+  "category": "FULLSTACK_BUG_FIXING",
+  "technology": "Spring Boot 4.1 & Angular 19",
+  "difficulty": "MEDIUM",
+  "basePoints": 1000,
+  "description": "Click \"Run App\" to inspect the real Spring Boot startup failure logs, diagnose the missing dependency injection bean, and fix NotificationService.java.",
+  "editableFiles": [
+    "backend/src/main/java/com/codearena/service/NotificationService.java",
+    "backend/src/main/java/com/codearena/controller/NotificationController.java"
+  ],
+  "problemStatement": {
+    "scenario": "After a recent refactoring, the Spring Boot notification microservice fails immediately on startup! Application logs report NoSuchBeanDefinitionException / UnsatisfiedDependencyException when wiring NotificationController.",
+    "objective": "Click \"Run App\" to inspect the real Spring Boot startup failure logs, diagnose the missing dependency injection bean, and fix NotificationService.java.",
+    "methodOrApiContract": "// NotificationController.java (Constructor Injection)\npublic NotificationController(NotificationService notificationService)\nPOST /api/v1/notifications/send  Body: { \"recipient\": \"ops@acme.io\", \"message\": \"Alert\" }\n\n// NotificationService.java\nCurrently missing Spring component/service registration!",
+    "requirements": [
+      {
+        "rule": "Diagnose Real Startup Failure",
+        "detail": "Run the application and inspect the Application Logs to observe Spring Boot failing to find a bean of type com.codearena.service.NotificationService."
+      },
+      {
+        "rule": "Register NotificationService as a Spring Bean",
+        "detail": "Import org.springframework.stereotype.Service and annotate NotificationService with @Service (or @Component) so Spring component scanning registers it in the ApplicationContext."
+      },
+      {
+        "rule": "Verify Live Endpoint After Fix",
+        "detail": "Click \"Run App\" again to verify Tomcat starts cleanly, and test POST /api/v1/notifications/send in the API Client tab."
+      }
+    ],
+    "examples": [
+      {
+        "label": "Before Fix",
+        "input": "Click ▶ Run App",
+        "output": "APPLICATION FAILED TO START — Parameter 0 of constructor in NotificationController required a bean of type NotificationService"
+      },
+      {
+        "label": "After Fix",
+        "input": "POST /api/v1/notifications/send { \"recipient\": \"ops\", \"message\": \"OK\" }",
+        "output": "200 OK -> { \"status\": \"SENT\", \"detail\": \"Dispatched to ops: OK\" }"
+      }
+    ],
+    "architectureNotes": "Spring Boot scans @Service, @Component, @Repository, and @Controller classes under com.codearena. Plain POJOs without stereotype annotations or @Bean definitions cannot be constructor-injected.",
+    "verificationCriteria": [
+      "Diagnostic Check 1: NotificationService annotated with @Service / @Component",
+      "Diagnostic Check 2: Spring Boot ApplicationContext boots with zero BeanCreationException",
+      "Diagnostic Check 3: POST /api/v1/notifications/send returns HTTP 200 with dispatched confirmation"
+    ]
+  }
+}

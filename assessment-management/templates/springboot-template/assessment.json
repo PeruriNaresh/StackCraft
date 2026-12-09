@@ -1,0 +1,12 @@
+{
+  "templateId": "springboot-template",
+  "name": "Spring Boot Core Services Template",
+  "type": "SPRING_BOOT_CORE",
+  "runtime": "Spring Boot 3.3 (Java 21)",
+  "evaluationStrategy": "SPRING_INTEGRATION_TESTS",
+  "description": "Assess core Spring Boot enterprise services, beans, and transaction management",
+  "editableFiles": [
+    "backend/src/main/java/com/codearena/service/CustomerService.java",
+    "backend/src/main/resources/application.yml"
+  ]
+}

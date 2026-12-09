@@ -1,0 +1,67 @@
+{
+  "id": "L1-Q3",
+  "code": "SVC-INVENTORY-RESERVE",
+  "level": 1,
+  "questionSlot": "question3",
+  "workspaceKey": "level1/question3",
+  "title": "Inventory Stock Reservation Service",
+  "category": "SERVICE_IMPLEMENTATION",
+  "technology": "Spring Boot 3.3 (Java 21)",
+  "difficulty": "EASY",
+  "basePoints": 1000,
+  "description": "Implement reserve(String sku, int requestedQty, int availableStock) in InventoryService.java returning a ReservationResult record.",
+  "editableFiles": [
+    "backend/src/main/java/com/codearena/service/InventoryService.java"
+  ],
+  "problemStatement": {
+    "scenario": "Warehouse fulfillment services must prevent overselling while alerting procurement whenever stock dips into the safety buffer. Invalid reservation quantities or stock deficits must fail fast with standard Java exceptions.",
+    "objective": "Implement reserve(String sku, int requestedQty, int availableStock) in InventoryService.java returning a ReservationResult record.",
+    "methodOrApiContract": "public record ReservationResult(String sku, int reservedQty, int remainingStock, boolean lowStockAlert) {}\n\npublic ReservationResult reserve(String sku, int requestedQty, int availableStock)\n// Live API Bridge: POST /api/v1/inventory/reserve\n// Body: { \"sku\": \"SKU-900\", \"requestedQty\": 7, \"availableStock\": 10 }",
+    "requirements": [
+      {
+        "rule": "Positive Quantity Validation",
+        "detail": "If requestedQty <= 0, throw new IllegalArgumentException(\"Quantity must be positive\")."
+      },
+      {
+        "rule": "Sufficient Stock Check",
+        "detail": "If requestedQty > availableStock, throw new IllegalStateException(\"Insufficient inventory\")."
+      },
+      {
+        "rule": "Stock Deduction",
+        "detail": "Calculate remainingStock = availableStock - requestedQty."
+      },
+      {
+        "rule": "Low-Stock Safety Alert",
+        "detail": "Set lowStockAlert = (remainingStock <= 5) and return new ReservationResult(sku, requestedQty, remainingStock, lowStockAlert)."
+      }
+    ],
+    "examples": [
+      {
+        "label": "Triggers Low-Stock Alert",
+        "input": "reserve(\"SKU-101\", 7, 10)",
+        "output": "ReservationResult[sku=\"SKU-101\", reservedQty=7, remainingStock=3, lowStockAlert=true]"
+      },
+      {
+        "label": "Healthy Stock Level",
+        "input": "reserve(\"SKU-101\", 2, 20)",
+        "output": "ReservationResult[sku=\"SKU-101\", reservedQty=2, remainingStock=18, lowStockAlert=false]"
+      },
+      {
+        "label": "Invalid Quantity",
+        "input": "reserve(\"SKU-101\", 0, 10)",
+        "output": "Throws IllegalArgumentException(\"Quantity must be positive\")"
+      },
+      {
+        "label": "Insufficient Stock",
+        "input": "reserve(\"SKU-101\", 15, 10)",
+        "output": "Throws IllegalStateException(\"Insufficient inventory\")"
+      }
+    ],
+    "architectureNotes": "Validate requestedQty <= 0 before checking availableStock so negative or zero quantities always raise IllegalArgumentException rather than IllegalStateException.",
+    "verificationCriteria": [
+      "JUnit 5 Test 1: Throws IllegalArgumentException for zero or negative requestedQty",
+      "JUnit 5 Test 2: Throws IllegalStateException when requestedQty exceeds availableStock",
+      "JUnit 5 Test 3: Deducts stock accurately and flags lowStockAlert = true when remainingStock <= 5"
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "id": "L2-Q4",
+  "code": "ANG-CUSTOMER-API",
+  "level": 2,
+  "questionSlot": "question4",
+  "workspaceKey": "level2/question4",
+  "title": "Angular Customer Directory HttpClient Service",
+  "category": "FRONTEND_API_CLIENT",
+  "technology": "Angular 19 & Spring Boot 4.1",
+  "difficulty": "MEDIUM",
+  "basePoints": 1000,
+  "description": "Inspect CustomerController.java and implement searchCustomers() and createCustomer() in frontend/src/app/services/customer.service.ts.",
+  "editableFiles": [
+    "frontend/src/app/services/customer.service.ts",
+    "backend/src/main/java/com/codearena/controller/CustomerController.java"
+  ],
+  "problemStatement": {
+    "scenario": "The CRM dashboard lets account executives search customers in real time and onboard new accounts. You must wire the Angular CustomerService to the Spring Boot CustomerController endpoints.",
+    "objective": "Inspect CustomerController.java and implement searchCustomers() and createCustomer() in frontend/src/app/services/customer.service.ts.",
+    "methodOrApiContract": "// Backend REST Contract (CustomerController.java)\nGET  /api/v1/customers?query={query} -> CustomerDTO[]\nPOST /api/v1/customers  Body: Partial<CustomerDTO> -> CustomerDTO\n\n// Angular Service Methods (customer.service.ts)\nsearchCustomers(query: string): Observable<CustomerDTO[]>\ncreateCustomer(payload: Partial<CustomerDTO>): Observable<CustomerDTO>",
+    "requirements": [
+      {
+        "rule": "Parameterized Customer Search",
+        "detail": "Implement searchCustomers(query: string): Observable<CustomerDTO[]> using new HttpParams().set(\"query\", query) with this.http.get<CustomerDTO[]>(this.apiUrl, { params })."
+      },
+      {
+        "rule": "Customer Onboarding POST",
+        "detail": "Implement createCustomer(payload: Partial<CustomerDTO>): Observable<CustomerDTO> using this.http.post<CustomerDTO>(this.apiUrl, payload)."
+      },
+      {
+        "rule": "Strict Angular DI & Typing",
+        "detail": "Keep @Injectable({ providedIn: \"root\" }), inject HttpClient, and preserve CustomerDTO interface contracts."
+      }
+    ],
+    "examples": [
+      {
+        "label": "Search CRM",
+        "input": "customerService.searchCustomers(\"Alex\")",
+        "output": "GET http://localhost:8080/api/v1/customers?query=Alex"
+      },
+      {
+        "label": "Create Account",
+        "input": "customerService.createCustomer({ name: \"Maya\", email: \"maya@acme.io\", tier: \"GOLD\" })",
+        "output": "POST http://localhost:8080/api/v1/customers -> CustomerDTO with generated id"
+      }
+    ],
+    "architectureNotes": "Pass HttpParams in the options object ({ params }) instead of manually concatenating raw query strings so special characters are URL-encoded automatically.",
+    "verificationCriteria": [
+      "Contract Check 1: searchCustomers() uses HttpParams with \"query\" and invokes this.http.get<CustomerDTO[]>",
+      "Contract Check 2: createCustomer() invokes this.http.post<CustomerDTO>(this.apiUrl, payload)",
+      "Contract Check 3: Clean Observable<CustomerDTO[]> and Observable<CustomerDTO> signatures"
+    ]
+  }
+}
